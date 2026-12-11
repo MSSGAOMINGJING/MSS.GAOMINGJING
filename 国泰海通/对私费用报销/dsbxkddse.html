@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        // 带出税务标志--不存在同一张票跨明细引入，暂时不处理逻辑，按本明细+票处理
+        //新增可抵扣税额计算
+        WfForm.bindDetailFieldChangeEvent("field59999,field60021,field60009,field60006,field60011,field60685", function (id, rowIndex, value) {
+            GetTaxInformation("1");
+        });
+        WfForm.bindDetailFieldChangeEvent("field60026,field60024,field60035,field60032,field60037", function (id, rowIndex, value) {
+            GetTaxInformation("2");
+        });
+        WfForm.bindDetailFieldChangeEvent("field60048,field60046,field60075,field60072,field60077", function (id, rowIndex, value) {
+            GetTaxInformation("3");
+        });
+        WfForm.bindDetailFieldChangeEvent("field60100,field60098,field60105,field60534,field60110", function (id, rowIndex, value) {
+            GetTaxInformation("5");
+        });
+        function GetTaxInformation(type) { // type=1往返交通区 type=2住宿区 type=3税务标志 type=5综合费用区
+            var tablename = "";
+            var fyxmfield = "";
+            var fpidfield = "";
+            var bxjefield = "";
+            var fpjefield = "";
+            var fpsefield = "";
+            var swbzfield = "";
+            var jxzcsefield = "";
+            var xtxssefield = "";
+            var kdksefzfield = ""; //可抵扣税额辅助
+            var kdksefield = ""; //可抵扣税额
+            if (type == '1') {
+                tablename = "detail_1";
+                fyxmfield = "field59999";
+                fpidfield = "field60021";
+                bxjefield = "field60009";
+                fpjefield = "field60006";
+                fpsefield = "field60011";
+                swbzfield = "field60013";
+                jxzcsefield = "field60014";
+                xtxssefield = "";
+                kdksefzfield = "field60685";//可抵扣税额辅助
+                kdksefield = "field60015";//可抵扣税额
+            } else if (type == '2') {
+                tablename = "detail_2";
+                fyxmfield = "field60026";
+                fpidfield = "field60024";
+                bxjefield = "field60035";
+                fpjefield = "field60032";
+                fpsefield = "field60037";
+                swbzfield = "field60084";
+                jxzcsefield = "field60040";
+                kdksefzfield = "field60686";//可抵扣税额辅助
+                kdksefield = "field60041";//可抵扣税额
+            } else if (type == '3') {
+                tablename = "detail_3";
+                fyxmfield = "field60048";
+                fpidfield = "field60046";
+                bxjefield = "field60075";
+                fpjefield = "field60072";
+                fpsefield = "field60077";
+                swbzfield = "field60079";
+                jxzcsefield = "field60080";
+                kdksefzfield = "field60687";//可抵扣税额辅助
+                kdksefield = "field60081";//可抵扣税额
+            } else if (type == '5') {
+                tablename = "detail_5";
+                fyxmfield = "field60100";
+                fpidfield = "field60098";
+                bxjefield = "field60105";
+                fpjefield = "field60534";
+                fpsefield = "field60110";
+                swbzfield = "field60112";
+                jxzcsefield = "field60113";
+                xtxssefield = "field60114";
+                kdksefzfield = "field60688";//可抵扣税额辅助
+                kdksefield = "field60115";//可抵扣税额
+            }
+            var rowArr = WfForm.getDetailAllRowIndexStr(tablename).split(",");
+            for (var i = 0; i < rowArr.length; i++) {
+                var rowIndex = rowArr[i];
+                if (rowIndex !== "") {
+                    var fyxm = WfForm.getFieldValue(fyxmfield + "_" + rowIndex);
+                    var fpid = WfForm.getFieldValue(fpidfield + "_" + rowIndex);
+                    var bxje = WfForm.getFieldValue(bxjefield + "_" + rowIndex);
+                    var fpje = WfForm.getFieldValue(fpjefield + "_" + rowIndex);
+                    var fpse = WfForm.getFieldValue(fpsefield + "_" + rowIndex);
+                    var kdksefz = WfForm.getFieldValue(kdksefzfield + "_" + rowIndex);//可抵扣金额辅助
+                    var bxjehj = getbxje(fpid, tablename, fpidfield, bxjefield);
+                    url = "/gtja_fz/gtja_zb/GetTaxInformation.jsp?fyxm=" + fyxm + "&fpid=" + fpid + "&bxje=" + bxje + "&fpje=" + fpje + "&fpse=" + fpse + "&bxjehj=" + bxjehj;
+                    jQuery.ajax({
+                        url: url,
+                        type: "post",
+                        processData: false,
+                        data: "",
+                        dataType: "json",
+                        async: false,
+                        success: function (data) {
+                            WfForm.changeFieldValue(swbzfield + "_" + rowIndex, { value: data.swbz });
+                            WfForm.changeFieldValue(jxzcsefield + "_" + rowIndex, { value: data.jxzcse });
+                            WfForm.changeFieldValue("field58773_" + rowIndex, { value: data.xtxsse });
+                            // 修改后
+                            var calculatedValue = kdksefz * (parseFloat(bxje) / parseFloat(bxjehj));
+                            console.log("可抵扣税额辅助：" + kdksefz + "，报销金额：" + bxje + "，报销金额合计：" + bxjehj + "，计算后的可抵扣税额：" + calculatedValue);
+                            WfForm.changeFieldValue(kdksefield + "_" + rowIndex, { value: calculatedValue });
+
+                        }
+                    });
+                }
+            }
+        }
+
+        function getbxje(fp, tablename, fpidfield, bxjefield) {
+            var jehj = 0;
+            var rowArr = WfForm.getDetailAllRowIndexStr(tablename).split(",");
+            for (var i = 0; i < rowArr.length; i++) {
+                var rowIndex = rowArr[i];
+                if (rowIndex !== "") {
+                    var fpid = WfForm.getFieldValue(fpidfield + "_" + rowIndex);
+                    var bxje = WfForm.getFieldValue(bxjefield + "_" + rowIndex);
+                    if (fpid == fp) {
+                        jehj = parseFloat(jehj) + parseFloat(bxje);
+                    }
+                }
+            }
+            return jehj;
+        }
+
+
+
+    // 带出税务标志--不存在同一张票跨明细引入，暂时不处理逻辑，按本明细+票处理
+    GetTaxInformation("1");
+    GetTaxInformation("2");
+    GetTaxInformation("3");
+    GetTaxInformation("5");
+    WfForm.bindDetailFieldChangeEvent("field60901,field60920,field60911,field60908,field60913,field60931", function (id, rowIndex, value) {
+        GetTaxInformation("1");
+    });
+    WfForm.bindDetailFieldChangeEvent("field60936,field60934,field60944,field60941,field60946,field60962", function (id, rowIndex, value) {
+        GetTaxInformation("2");
+    });
+    WfForm.bindDetailFieldChangeEvent("field60967,field60965,field60978,field60975,field60980,field60994", function (id, rowIndex, value) {
+        GetTaxInformation("3");
+    });
+    WfForm.bindDetailFieldChangeEvent("field61017,field61015,field61022,field61042,field61027,field61045", function (id, rowIndex, value) {
+        GetTaxInformation("5");
+    });
+    function GetTaxInformation(type) { // type=1往返交通区 type=2住宿区 type=3税务标志 type=5综合费用区
+        var tablename = "";
+        var fyxmfield = "";
+        var fpidfield = "";
+        var bxjefield = "";
+        var fpjefield = "";
+        var fpsefield = "";
+        var swbzfield = "";
+        var jxzcsefield = "";
+        var xtxssefield = "";
+        var kdksefzfield = ""; //可抵扣税额辅助
+        var kdksefield = ""; //可抵扣税额
+        if (type == '1') {
+            tablename = "detail_1";
+            fyxmfield = "field60901";
+            fpidfield = "field60920";
+            bxjefield = "field60911";
+            fpjefield = "field60908";
+            fpsefield = "field60913";
+            swbzfield = "field60915";
+            jxzcsefield = "field60916";
+            xtxssefield = "";
+            kdksefzfield = "field60931";//可抵扣税额辅助
+            kdksefield = "field60917";//可抵扣税额
+        } else if (type == '2') {
+            tablename = "detail_2";
+            fyxmfield = "field60936";
+            fpidfield = "field60934";
+            bxjefield = "field60944";
+            fpjefield = "field60941";
+            fpsefield = "field60946";
+            swbzfield = "field60952";
+            jxzcsefield = "field60948";
+            kdksefzfield = "field60962";//可抵扣税额辅助
+            kdksefield = "field60949";//可抵扣税额
+        } else if (type == '3') {
+            tablename = "detail_3";
+            fyxmfield = "field60967";
+            fpidfield = "field60965";
+            bxjefield = "field60978";
+            fpjefield = "field60975";
+            fpsefield = "field60980";
+            swbzfield = "field60982";
+            jxzcsefield = "field60983";
+            kdksefzfield = "field60994";//可抵扣税额辅助
+            kdksefield = "field60984";//可抵扣税额
+        } else if (type == '5') {
+            tablename = "detail_5";
+            fyxmfield = "field61017";
+            fpidfield = "field61015";
+            bxjefield = "field61022";
+            fpjefield = "field61042";
+            fpsefield = "field61027";
+            swbzfield = "field61029";
+            jxzcsefield = "field61030";
+            xtxssefield = "field61031";
+            kdksefzfield = "field61045";//可抵扣税额辅助
+            kdksefield = "field61032";//可抵扣税额
+        }
+        var rowArr = WfForm.getDetailAllRowIndexStr(tablename).split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fyxm = WfForm.getFieldValue(fyxmfield + "_" + rowIndex);
+                var fpid = WfForm.getFieldValue(fpidfield + "_" + rowIndex);
+                var bxje = WfForm.getFieldValue(bxjefield + "_" + rowIndex);
+                var fpje = WfForm.getFieldValue(fpjefield + "_" + rowIndex);
+                var fpse = WfForm.getFieldValue(fpsefield + "_" + rowIndex);
+                var kdksefz = WfForm.getFieldValue(kdksefzfield + "_" + rowIndex);//可抵扣金额辅助
+                var bxjehj = getbxje(fpid, tablename, fpidfield, bxjefield);
+                url = "/gtja_fz/gtja_zb/GetTaxInformation.jsp?fyxm=" + fyxm + "&fpid=" + fpid + "&bxje=" + bxje + "&fpje=" + fpje + "&fpse=" + fpse + "&bxjehj=" + bxjehj;
+                jQuery.ajax({
+                    url: url,
+                    type: "post",
+                    processData: false,
+                    data: "",
+                    dataType: "json",
+                    async: false,
+                    success: function (data) {
+                        WfForm.changeFieldValue(swbzfield + "_" + rowIndex, { value: data.swbz });
+                        WfForm.changeFieldValue(jxzcsefield + "_" + rowIndex, { value: data.jxzcse });
+                        WfForm.changeFieldValue("field58773_" + rowIndex, { value: data.xtxsse });
+                        // 修改后
+                        //  var calculatedValue = kdksefz * (parseFloat(bxje) / parseFloat(bxjehj));
+                        var bxjeNum = parseFloat(bxje) || 0, bxjehjNum = parseFloat(bxjehj) || 0;
+                        var rate = bxjehjNum === 0 ? 1 : bxjeNum / bxjehjNum;
+                        var calculatedValue = kdksefz * rate;
+                        //console.log("可抵扣税额辅助：" + kdksefz + "，报销金额：" + bxje + "，报销金额合计：" + bxjehj + "，计算后的可抵扣税额：" + calculatedValue);
+                        WfForm.changeFieldValue(kdksefield + "_" + rowIndex, { value: calculatedValue });
+                        // 核减后金额如果是0 进行转出税额=可抵扣税额
+                        if (parseFloat(bxje) == 0) {
+                            WfForm.changeFieldValue(jxzcsefield + "_" + rowIndex, { value: calculatedValue });
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    function getbxje(fp, tablename, fpidfield, bxjefield) {
+        var jehj = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr(tablename).split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fpid = WfForm.getFieldValue(fpidfield + "_" + rowIndex);
+                var bxje = WfForm.getFieldValue(bxjefield + "_" + rowIndex);
+                if (fpid == fp) {
+                    jehj = parseFloat(jehj) + parseFloat(bxje);
+                }
+            }
+        }
+        return jehj;
+    }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+   //---------------------------主表核减后金额合计相关-----------------------------------------------
+    //交通往返区金额合计
+    JTWFQ();
+    WfForm.bindDetailFieldChangeEvent("field60896,field60910,field60911", function (id, rowIndex, value) {
+        JTWFQ();
+    });
+
+    function JTWFQ() {
+        var jtwfqbxje = 0;
+        var jtwfqhjhje = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var zflx = WfForm.getFieldValue("field60896_" + rowIndex); // 支付类型
+                if (zflx == '1') { // 个人支付
+                    jtwfqbxje += parseFloat(WfForm.getFieldValue("field60910_" + rowIndex)); // 交通往返区报销金额
+                    jtwfqhjhje += parseFloat(WfForm.getFieldValue("field60911_" + rowIndex)); // 交通往返区核减后金额
+                }
+            }
+        }
+        WfForm.changeFieldValue("field61184", {value: jtwfqbxje}); // 交通往返区报销金额合计
+        WfForm.changeFieldValue("field61185", {value: jtwfqhjhje}); // 交通往返区核减后金额合计
+    };
+
+    //住宿区金额合计
+    ZSQ();
+    WfForm.bindDetailFieldChangeEvent("field60932,field60943,field60944", function (id, rowIndex, value) {
+        ZSQ();
+    });
+
+    function ZSQ() {
+        var zsqbxje = 0;
+        var zsqhjhje = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var zflx = WfForm.getFieldValue("field60932_" + rowIndex); // 支付类型
+                if (zflx == '1') { // 个人支付
+                    zsqbxje += parseFloat(WfForm.getFieldValue("field60943_" + rowIndex)); // 住宿区报销金额
+                    zsqhjhje += parseFloat(WfForm.getFieldValue("field60944_" + rowIndex)); // 住宿区核减后金额
+                }
+            }
+        }
+        WfForm.changeFieldValue("field61192", {value: zsqbxje}); // 住宿区报销金额合计
+        WfForm.changeFieldValue("field61193", {value: zsqhjhje}); // 住宿区核减后金额合计
+    };
+
+    //室内交通区金额合计
+    SNJTQ();
+    WfForm.bindDetailFieldChangeEvent("field60963,field60977,field60978", function (id, rowIndex, value) {
+        SNJTQ();
+    });
+
+    function SNJTQ() {
+        var snjtqbxje = 0;
+        var snjtqhjhje = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_3").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var zflx = WfForm.getFieldValue("field60963_" + rowIndex); // 支付类型
+                if (zflx == '1') { // 个人支付
+                    snjtqbxje += parseFloat(WfForm.getFieldValue("field60977_" + rowIndex)); // 室内交通区报销金额
+                    snjtqhjhje += parseFloat(WfForm.getFieldValue("field60978_" + rowIndex)); // 室内交通区核减后金额
+                }
+            }
+        }
+        WfForm.changeFieldValue("field61186", {value: snjtqbxje}); // 室内交通区报销金额合计
+        WfForm.changeFieldValue("field61187", {value: snjtqhjhje}); // 室内交通区核减后金额合计
+    };
+
+    //补贴区金额合计
+    BTQ();
+    WfForm.bindDetailFieldChangeEvent("field61002,field61003", function (id, rowIndex, value) {
+        BTQ();
+    });
+
+    function BTQ() {
+        var btqbxje = 0;
+        var btqhjhje = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_4").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                btqbxje += parseFloat(WfForm.getFieldValue("field61002_" + rowIndex)); // 补贴区报销金额
+                btqhjhje += parseFloat(WfForm.getFieldValue("field61003_" + rowIndex)); // 补贴区核减后金额
+            }
+        }
+        WfForm.changeFieldValue("field61188", {value: btqbxje}); // 补贴区报销金额合计
+        WfForm.changeFieldValue("field61189", {value: btqhjhje}); // 补贴区核减后金额合计
+    }
+
+    //综合费用区金额合计
+    ZHFYQ();
+    WfForm.bindDetailFieldChangeEvent("field61021,field61022", function (id, rowIndex, value) {
+        ZHFYQ();
+    });
+
+    function ZHFYQ() {
+        var zhfqbxje = 0;
+        var zhfqhjhje = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                zhfqbxje += parseFloat(WfForm.getFieldValue("field61021_" + rowIndex)); // 综合费用区报销金额
+                zhfqhjhje += parseFloat(WfForm.getFieldValue("field61022_" + rowIndex)); // 综合费用区核减后金额
+            }
+        }
+        WfForm.changeFieldValue("field61190", {value: zhfqbxje}); // 综合费用区报销金额合计
+        WfForm.changeFieldValue("field61191", {value: zhfqhjhje}); // 综合费用区核减后金额合计
+    }
+    //---------------------------主表合计相关end-----------------------------------------------
+
+    // 财务审核提交单据时增加校验：实际支付金额合计数应等于各明细区核减后金额之和。
+    WfForm.registerCheckEvent(WfForm.OPER_SUBMIT, function (callback) {
+        var jtwfqhjhje = parseFloat(WfForm.getFieldValue("field61185")); // 交通往返区核减后金额合计
+        var zsqhjhje = parseFloat(WfForm.getFieldValue("field61193")); // 住宿区核减后金额合计
+        var snjtqhjhje = parseFloat(WfForm.getFieldValue("field61187")); // 室内交通区核减后金额合计
+        var btqhjhje = parseFloat(WfForm.getFieldValue("field61189")); // 补贴区核减后金额合计
+        var zhfqhjhje = parseFloat(WfForm.getFieldValue("field61191")); // 综合费用区核减后金额合计
+        var sjzfje = parseFloat(WfForm.getFieldValue("field61273")); // 实际支付金额合计
+        if (jtwfqhjhje + zsqhjhje + snjtqhjhje + btqhjhje + zhfqhjhje != sjzfje) {
+            WfForm.showMessage("实际支付金额合计数应等于各明细区核减后金额之和，请检查！");
+        } else {
+            callback();
+        }
+    });
+
+    //各节点提醒信息
+    ReimbursementWeakPrompt();
+    function ReimbursementWeakPrompt() {
+        var baseinfo = WfForm.getBaseInfo();
+        var workflowid = baseinfo.workflowid;
+        var requestid = baseinfo.requestid;
+        // showtype 需要按照所需节点配置数字，英文逗号分隔
+        url = "/gtja_fz/gtja_zb/ReimbursementWeakPrompt.jsp?requestid=" + requestid + "&workflowid=" + workflowid + "&showtype=13";
+        jQuery.ajax({
+            url: url,
+            type: "post",
+            processData: false,
+            data: "",
+            dataType: "json",
+            async: false,
+            success: function (data) {
+                if (data.code != '0') {
+                    WfForm.showConfirm(data.msg, function () {
+                    }, function () {
+                    }, {
+                        title: "提醒信息", //弹确认框的title，仅PC端有效
+                        okText: "确认", //自定义确认按钮名称
+                        cancelText: "返回表单" //自定义取消按钮名称
+                    });
+                }
+            }
+        });
+    }
+
+
+// 绑定明细表字段变化事件
+WfForm.bindDetailFieldChangeEvent("field59996,field60027,field60049,field60090,field60103", function (id, rowIndex, value) {
+    MergeDetailFieldToMainField();
+});
+function MergeDetailFieldToMainField() {
+    var detailConfigs = [
+        { detail: "detail_1", field: "field59996" },
+        { detail: "detail_2", field: "field60027" },
+        { detail: "detail_3", field: "field60049" },
+        { detail: "detail_4", field: "field60090" },
+        { detail: "detail_5", field: "field60103" }
+    ];
+    var mainField = "field60648"; 
+    var valueArr = []; 
+    var specialobjArr = []; // 用于存放浏览框的id与name对象
+
+    for (var c = 0; c < detailConfigs.length; c++) {
+        var config = detailConfigs[c];
+        var rowArr = WfForm.getDetailAllRowIndexStr(config.detail).split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fieldId = config.field + "_" + rowIndex;
+                var val = WfForm.getFieldValue(fieldId); // 获取实际值(通常为ID)
+                
+                if (val) {
+                    // 针对多选浏览框，val可能是"1,2"这样的格式，需拆分处理
+                    var ids = val.split(",");
+                    for (var j = 0; j < ids.length; j++) {
+                        var id = ids[j];
+                        if (id && valueArr.indexOf(id) === -1) { // ID去重
+                            valueArr.push(id);
+                            // 获取对应ID的显示名称
+                            var showName = WfForm.getBrowserShowName(fieldId, id); 
+                            specialobjArr.push({id: id, name: showName});
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 使用 changeFieldValue 为浏览框赋值，多选ID以逗号分隔
+    WfForm.changeFieldValue(mainField, {
+        value: valueArr.join(","),
+        specialobj: specialobjArr
+    });
+}
+    </script>
+</body>
+</html>

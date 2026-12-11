@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <script>
+    jQuery(document).ready(function(){
+    WfForm.bindDetailFieldChangeEvent("field110981,field110983",function(id,rowIndex,value){
+    var fkje = isnull(WfForm.getFieldValue("field110955_" + rowIndex ),rowIndex);
+    var bgfkje = WfForm.getFieldValue("field110983_" + rowIndex );
+    var bglx = WfForm.getFieldValue("field110981_" + rowIndex );
+    if(bglx == '0'){
+    WfForm.changeFieldValue("field110984_"+ rowIndex , {value:parseFloat(fkje) + parseFloat(bgfkje) });
+    }else if(bglx == '1'){
+    WfForm.changeFieldValue("field110984_"+ rowIndex , {value:parseFloat(fkje) - parseFloat(bgfkje) });
+    }else if(bglx == '2'){
+    WfForm.changeFieldValue("field110984_"+ rowIndex , {value:parseFloat(fkje)});
+    }
+    });
+    });
+
+    function isnull(value,rowIndex){
+    if(value == ''){
+    WfForm.changeFieldValue("field110955_"+ rowIndex , {value: '0'});
+    return 0;
+    }
+    return value;
+    }
+  </script>
+  <script>
+    //当前操作者属于专项办成员显示必填是否专项办
+    function zxbmb() {
+      window.setTimeout(function () {
+        var userid = WfForm.getGlobalStore().commonParam.currentUserid;
+        var zxbbmcy = WfForm.getFieldValue("field272468");
+        //alert(userid)
+        if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+          $(".zxb").show();
+          WfForm.changeFieldAttr("field263568", 3);
+        } else {
+          $(".zxb").hide();
+          WfForm.changeFieldAttr("field263568", 2);
+        }
+      }, 100);
+    }
+
+
+    function zxbmb() {
+      var userid = WfForm.getFieldValue("field35942");//当前用户
+      var zxbbmcy = WfForm.getFieldValue("field336020");//专项办部门成员
+      var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+      for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+          var sfjzxbqksqy = WfForm.getFieldValue("field336018_ " + rowIndex);//是否仅专项办请款申请用
+          if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+            WfForm.changeFieldAttr("field336018_" + rowIndex, 3);
+          } else {
+            WfForm.changeFieldAttr("field336018_" + rowIndex, 2);
+          }
+        };
+      }
+    };
+
+
+
+    //当前操作者属于专项办成员显示必填是否专项办
+    function zxbmb() {
+      var userid = WfForm.getGlobalStore().commonParam.currentUserid;//当前操作者
+      var zxbbmcy = WfForm.getFieldValue("field336062");//专项办部门成员
+      var rowArr = WfForm.getDetailAllRowIndexStr("detail_3").split(",");
+      for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+          var sfjzxbqksqy = WfForm.getFieldValue("field336023_" + rowIndex);//是否仅专项办请款申请用
+          if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+            WfForm.changeFieldAttr("field336023_" + rowIndex, 3);
+            WfForm.changeFieldAttr("field336024_" + rowIndex, 3);//归口专项部门选择
+            WfForm.changeFieldAttr("field254979_" + rowIndex, 1);
+          } else {
+            WfForm.changeFieldAttr("field336023_" + rowIndex, 1);
+            WfForm.changeFieldAttr("field336024_" + rowIndex, 1);
+            WfForm.changeFieldAttr("field254979_" + rowIndex, 3);
+          }
+        };
+      }
+    };
+    WfForm.registerAction(WfForm.ACTION_ADDROW + "1", function (index) {
+      zxbmb();
+    });
+    jQuery(document).ready(function () {
+      zxbmb();
+    });
+    jQuery(document).ready(function () {
+      WfForm.bindDetailFieldChangeEvent("field336023", function (id, rowIndex, value) {
+        if (value == '0') {
+          WfForm.changeFieldAttr("field336024_" + rowIndex, 3);
+          WfForm.changeFieldAttr("field254979_" + rowIndex, 1);//所属团队 
+        } else {
+          WfForm.changeFieldAttr("field336024_" + rowIndex, 1);
+          WfForm.changeFieldAttr("field254979_" + rowIndex, 3);//所属团队 
+        };
+      });
+    });
+
+
+    //逐级审批人赋值
+    function zjspr() {
+      setTimeout(function () {
+        var sqr = WfForm.getFieldValue("field330113"); // 对接人
+        var sqbm = WfForm.getFieldValue("field330114"); // 对接部门
+        var aczc = WfForm.getFieldValue("field338467"); // 申请人直接上级
+        var yjbmfzr = WfForm.getFieldValue("field338468"); // 本部门负责人
+        var fgld = WfForm.getFieldValue("field338469"); //分管领导
+        url = "/sys_pro/getManagerids.jsp?sqr=" + sqr + "&sqbm=" + sqbm + "&aczc=" + aczc + "&yjbmfzr=" + yjbmfzr + "&type=0 &fgld=" + fgld;
+        jQuery.ajax({
+          url: url,
+          type: "post",
+          processData: false,
+          data: "",
+          dataType: "json",
+          async: false,
+          success: function (data) {
+            WfForm.changeFieldValue("field330117", { // 修改值
+              value: data.idzj,
+              specialobj: data.ms
+            });
+          }
+        });
+      }, 500);
+    }
+    jQuery(document).ready(function () {
+      zjspr()
+    });
+
+
+    function isRequired(rowIndex) {
+      let chucaituisong = WfForm.getFieldValue("field341478");//出差推送
+      let yfkx = WfForm.getFieldValue("field81444"); //主表字段：预付款项
+      let gnfp = WfForm.getFieldValue("field302463_" + rowIndex);//明细字段：国内发票
+      let qtfp = WfForm.getFieldValue("field302464_" + rowIndex);//明细字段：其他发票
+      let qksy = WfForm.getFieldValue("field105457_" + rowIndex);//明细字段：请款事由
+      if (chucaituisong == '0') {
+        WfForm.changeFieldAttr("field302463_" + rowIndex, 2);
+        WfForm.changeFieldAttr("field302464_" + rowIndex, 2);
+      } else {
+        if (yfkx == '0') {
+          WfForm.changeFieldAttr("field302463_" + rowIndex, 2); //明细字段：国内发票
+          WfForm.changeFieldAttr("field302464_" + rowIndex, 2);//明细字段：其他发票
+        } else {
+          if ((qtfp != '' || gnfp != '') || qksy == '3') {
+            WfForm.changeFieldAttr("field302463_" + rowIndex, 2);
+            WfForm.changeFieldAttr("field302464_" + rowIndex, 2);
+          } else {
+            WfForm.changeFieldAttr("field302463_" + rowIndex, 3);
+            WfForm.changeFieldAttr("field302464_" + rowIndex, 3);
+          }
+        }
+      }
+    }
+
+
+    //申请人属于专项办成员显示隐藏是否专项办
+    jQuery(document).ready(function () {
+      var userid = WfForm.getFieldValue("field10488");//挂网申请人
+      var zxbbmcy = WfForm.getFieldValue("field341967");
+      if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+        $(".zxb").show();
+        WfForm.changeFieldAttr("field341966", 3);
+      } else {
+        $(".zxb").hide();
+        WfForm.changeFieldAttr("field341966", 2);
+      }
+    });
+
+
+    //当前操作者属于专项办成员显示必填是否专项办
+    jQuery(document).ready(function () {
+      window.setTimeout(function () {
+        var userid = WfForm.getGlobalStore().commonParam.currentUserid;
+        var zxbbmcy = WfForm.getFieldValue("field341980");
+        if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+          $(".zxb").show();
+          WfForm.changeFieldAttr("field341978", 3);
+        } else {
+          $(".zxb").hide();
+          WfForm.changeFieldAttr("field341978", 2);
+        }
+      }, 50);
+    });
+
+   //控制资金主体提示
+function ftywlx() {
+  var ftywlx = WfForm.getFieldValue("field81955"); //分摊业务类型
+  if (ftywlx == '1') {
+    $(".zjzt").show();
+    WfForm.changeFieldAttr("field343996", 3); //主表资金主体必填
+    var zjzt = WfForm.getFieldValue("field343996");
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+    // 新增：标记是否有不一致项
+    var hasDifferent = false;
+    var differentRows = [];
+
+    // 完全保留你原有的遍历写法，仅在内部增加对比逻辑
+    for (var i = 0; i < rowArr.length; i++) {
+      var rowIndex = rowArr[i];
+      if (rowIndex !== "") {
+        var zjztmx = WfForm.getFieldValue("field343997_" + rowIndex);
+        // 新增：对比主表和明细资金主体
+        if (zjzt && zjztmx && zjzt !== zjztmx) {
+          hasDifferent = true;
+          differentRows.push("第" + (parseInt(rowIndex) + 1) + "行");
+        }
+      }
+    }
+    // 新增：有不一致时提示
+    if (hasDifferent) {
+      WfForm.showMessage("提示：主表资金主体与明细中" + differentRows.join("、") + "资金来源中的资金主体不一致，请核对！");
+    }
+  } else {
+    $(".zjzt").hide();
+    WfForm.changeFieldAttr("field343996", 2);
+  }
+}
+WfForm.bindFieldChangeEvent("field81955,field343996", function(obj,id,value){
+    ftywlx();
+});
+
+jQuery(document).ready(function(){
+  ftywlx();
+});
+jQuery(document).ready(function(){
+    WfForm.bindDetailFieldChangeEvent("field58944,field343997",function(id,rowIndex,value){
+   ftywlx();
+    });
+});
+
+
+
+
+    WfForm.bindFieldChangeEvent("field58188,field58189,field58191", function (obj, id, value) {
+      let ksbm = WfForm.getFieldValue("field58188");
+      let ksmc = WfForm.getFieldValue("field58189");
+      let yhhm = WfForm.getFieldValue("field58191");
+      let specialCharPattern = /[^\u4e00-\u9fa5a-zA-Z0-9_]/;
+      if (specialCharPattern.test(ksbm)) {
+        WfForm.showMessage('输入内容不能包含特殊字符！');
+        WfForm.changeFieldValue("field58188", { value: "" });
+      };
+      if (specialCharPattern.test(ksmc)) {
+        WfForm.showMessage('输入内容不能包含特殊字符！');
+        WfForm.changeFieldValue("field58189", { value: "" });
+      };
+      if (specialCharPattern.test(yhhm)) {
+        WfForm.showMessage('输入内容不能包含特殊字符！');
+        WfForm.changeFieldValue("field58191", { value: "" });
+      };
+    });
+
+  // 主表多选值逐个带入明细表（精简版）
+  function onMainMultiChange() {
+    // 1. 获取主表多选值（数组）和明细表所有行索引
+    var multiValues = WfForm.getFieldValue("field58262") || []; // 主表多选字段
+    // 2. 先清空明细表所有行的目标字段值（避免残留）
+    rowArr.forEach(rowIndex => {
+      WfForm.changeFieldValue("field58261_" + rowIndex, { value: "" });
+    });
+    // 3. 核心：多选值逐个赋值到明细表（无行则新增）
+    multiValues.forEach((value, i) => {
+      // 有行则用已有行，无行则新增
+      var rowIndex = rowArr[i] || WfForm.addNewDetailRow("detail_1");
+      // 给当前行赋值
+      WfForm.changeFieldValue("field58261_" + rowIndex, { value: value });
+    });
+  }
+  WfForm.bindFieldChangeEvent("field58262", function (obj, id, value) {
+    onMainMultiChange()
+  });
+
+
+ //主表分部多选值逐个带入明细表字段
+  function hsgs() {
+    var str = WfForm.getFieldValue("field58262").split(','); //某一个多选浏览框   split(',')  逗号分隔成数组
+    str.forEach((item, index, arr) => {  //item为 遍历的值  + index索引
+      var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+      for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+          
+        }
+      }
+    });
+  }
+
+
+  WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+    for (var i = 0; i < rowArr.length; i++) {
+      var rowIndex = rowArr[i];
+      if (rowIndex !== "") {
+        var fpzzbm = WfForm.getFieldValue("field58260_" + rowIndex);
+      }
+    }
+    if (fpzzbm == "") {
+      WfForm.showMessage("分配组织编码不能为空");
+    } else {
+      callback();
+    }
+  });
+
+
+
+WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",").filter(function(item) {
+        return item !== "";
+    });
+    var hasEmpty = false;
+    var errorRow = 0; // 记录真实可见行号
+    var visibleRowCount = 0; // 统计当前可见行数（用于计算真实行号）
+    for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        // 2. 关键：过滤「已删除/空行」，只校验当前可见的有效行
+        // 方法1：判断行是否存在（推荐，泛微标准写法）
+        if (!WfForm.isDetailRowExist("detail_1", rowIndex)) {
+            continue; // 跳过已删除的历史行
+        }
+        // 方法2：备选方案，判断字段值是否为空（兜底）
+        var fpzzbm = WfForm.getFieldValue("field58260_" + rowIndex);
+        if (fpzzbm === null || fpzzbm === undefined) {
+            continue; // 跳过不存在的空行
+        }
+        // 3. 计算真实可见行号（不是历史索引！）
+        visibleRowCount++;
+        var realRowNo = visibleRowCount;
+        // 4. 校验当前行是否为空
+        if (fpzzbm.trim() === "") {
+            hasEmpty = true;
+            errorRow = realRowNo; // 记录真实行号
+            break;
+        }
+    }
+    // 5. 最终判断
+    if (hasEmpty) {
+        WfForm.showMessage("第" + errorRow + "行分配组织编码不能为空", "", 2000);
+    } else {
+        callback(); // 校验通过，允许提交
+    }
+});
+WfForm.changeFieldValue("field58266", {value: "",specialobj:[{id:"",name:""}]});  
+
+jQuery(document).ready(function(){
+    WfForm.bindDetailFieldChangeEvent("field59080",function(id,rowIndex,value){
+        WfForm.changeFieldValue("field58567", {value:value});
+    });
+});
+
+  WfForm.bindDetailFieldChangeEvent("field59859,field59860,field59861", function (id, rowIndex, value) {
+    var glyfkd = WfForm.getFieldValue("field59859" + rowIndex);//关联预付款单
+    var dsbxd = WfForm.getFieldValue("field59860" + rowIndex);//对私报销单
+    var cldd = WfForm.getFieldValue("field59861" + rowIndex);//差旅订单
+    if (glyfkd == "" && dsbxd == "" && cldd == "") {
+      WfForm.changeFieldAttr("field59859", 3);
+      WfForm.changeFieldAttr("field59860", 3);
+      WfForm.changeFieldAttr("field59861", 3);
+    } else {
+      WfForm.changeFieldAttr("field59859", 0);
+      WfForm.changeFieldAttr("field59860", 0);
+      WfForm.changeFieldAttr("field59861", 0);
+    }
+  });
+
+
+  // 设置三个字段的状态
+      function setFieldsStatus(rowIndex) {
+        var hklx = WfForm.getFieldValue("field58663");//主表：还款类型
+        var glyfkd = WfForm.getFieldValue("field59859_" + rowIndex);
+        var dsbxd = WfForm.getFieldValue("field59860_" + rowIndex);
+        var cldd = WfForm.getFieldValue("field59861_" + rowIndex);
+        if (hklx == '0') {
+          WfForm.changeFieldAttr("field59859_" + rowIndex, 3);//关联预付款单必填
+          WfForm.changeSingleField("field59860_" + rowIndex, { value: "" }, { viewAttr: "1" });
+          WfForm.changeSingleField("field59861_" + rowIndex, { value: "" }, { viewAttr: "1" });
+        } else {
+          WfForm.changeSingleField("field59859_" + rowIndex, { value: "" }, { viewAttr: "1" });//关联预付款单只读
+          if (dsbxd != "" || cldd != "") {
+            if (dsbxd == "") {
+              WfForm.changeSingleField("field59860_" + rowIndex, { value: "" }, { viewAttr: "1" });
+            } else {
+              WfForm.changeFieldAttr("field59860_" + rowIndex, 3);
+            }
+            if (cldd == "") {
+              WfForm.changeSingleField("field59861_" + rowIndex, { value: "" }, { viewAttr: "1" });
+            } else {
+              WfForm.changeFieldAttr("field59861_" + rowIndex, 3);
+            }
+          } else {
+            WfForm.changeFieldAttr("field59860_" + rowIndex, 3);
+            WfForm.changeFieldAttr("field59861_" + rowIndex, 3);
+          }
+        }
+      }
+
+// 1. 页面载入时初始化所有已有行
+var rowCount = WfForm.getDetailRowCount("detail_1");
+for (var i = 0; i < rowCount; i++) {
+    setFieldsStatus(i);
+}
+// 2. 绑定变更事件
+WfForm.bindDetailFieldChangeEvent("field59859,field59860,field59861", function (id, rowIndex, value) {
+    setFieldsStatus(rowIndex);
+});
+// 3. 主表还款类型变更 → 刷新所有明细行状态
+WfForm.bindFieldChangeEvent("field58663", function (id, value) {
+    var rowCount = WfForm.getDetailRowCount("detail_1");
+    for (var i = 0; i < rowCount; i++) {
+        setFieldsStatus(i);
+    }
+});
+//4.增加行时，刷新所有明细行状态
+
+  </script>
+</body>
+
+</html>

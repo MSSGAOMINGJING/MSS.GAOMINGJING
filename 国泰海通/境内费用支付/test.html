@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+    //主表预算项目赋值明细预算项目
+    WfForm.registerAction(WfForm.ACTION_ADDROW + "5", function (index) {  //添加行
+        checkYSXM();
+    });
+    WfForm.bindFieldChangeEvent("field58557", function (obj, id, value) { //主表预算项目变动时触发
+        checkYSXM();
+    });
+    function checkYSXM() {
+        var ysxm = WfForm.getFieldValue("field58557");
+        var ysxmname = WfForm.getBrowserShowName("field58557");
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                WfForm.changeFieldValue("field58993_" + rowIndex, { value: ysxm, specialobj: [{ id: ysxm, name: ysxmname }] });
+            }
+        }
+    };
+    //赋值费用类型（辅助）（提交时触发）
+    WfForm.registerCheckEvent(WfForm.OPER_SUBMIT, function (callback) {
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fylx = WfForm.getFieldValue("field58371_" + rowIndex);
+                var fylxname = WfForm.getBrowserShowName("field58371_" + rowIndex);
+                var fylxfz = WfForm.getFieldValue("field60713_" + rowIndex);
+                if (fylxfz == '') { //费用类型（辅助）为空时，明细预算项目与主表预算项目一致
+                    WfForm.changeFieldValue("field60713_" + rowIndex, { value: fylx, specialobj: [{ id: fylx, name: fylxname }] });
+                }
+            }
+        }
+        callback();
+    });
+
+    //费用类型与费用类型（辅助）不一致时置空明细预算项目 （明细字段费用类型值变更时触发）
+    WfForm.bindDetailFieldChangeEvent("field58371,field60713", function (id, rowIndex, value) {
+        checkFYLX();
+    });
+    function checkFYLX() {
+        var ysxm = WfForm.getFieldValue("field58557");
+        var ysxmname = WfForm.getBrowserShowName("field58557");
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fylx = WfForm.getFieldValue("field58371_" + rowIndex);
+                var fylxname = WfForm.getBrowserShowName("field58371_" + rowIndex);
+                var fylxfz = WfForm.getFieldValue("field60713_" + rowIndex);
+                var fylxfzname = WfForm.getBrowserShowName("field60713_" + rowIndex);
+                if (fylx != fylxfz && fylx != '' && fylxfz != '') { //费用类型与费用类型（辅助）不一致时，明细预算项目置空
+                    WfForm.changeFieldValue("field58993_" + rowIndex, { value: '', specialobj: [{ id: '', name: '' }] });
+                }
+            }
+        }
+    };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    //各节点提醒信息
+    ReimbursementWeakPrompt();
+    function ReimbursementWeakPrompt() {
+        var baseinfo = WfForm.getBaseInfo();
+        var workflowid = baseinfo.workflowid;
+        var requestid = baseinfo.requestid;
+        // showtype 需要按照所需节点配置数字，英文逗号分隔
+        url = "/gtja_fz/gtja_zb/ReimbursementWeakPrompt.jsp?requestid=" + requestid + "&workflowid=" + workflowid + "&showtype=1,2,5,6,11,12,14,15,20,21,22,27";
+        jQuery.ajax({
+            url: url,
+            type: "post",
+            processData: false,
+            data: "",
+            dataType: "json",
+            async: false,
+            success: function (data) {
+                if (data.code != '0') {
+                    // 其他节点
+                    WfForm.showConfirm(data.msg, function () {
+                    }, function () {
+                    }, {
+                        title: "提醒信息",
+                        okText: "确认",
+                        cancelText: "返回表单"
+                    });
+                }
+            }
+        });
+    }
+
+
+
+  //主表预算项目赋值明细预算项目
+    WfForm.registerAction(WfForm.ACTION_ADDROW + "5", function (index) {  //添加行
+        checkYSXM();
+    });
+    WfForm.bindFieldChangeEvent("field58557", function (obj, id, value) { //主表预算项目变动时触发
+        checkYSXM();
+    });
+    function checkYSXM() {
+        var ysxm = WfForm.getFieldValue("field58557");
+        var ysxmname = WfForm.getBrowserShowName("field58557");
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                WfForm.changeFieldValue("field58993_" + rowIndex, { value: ysxm, specialobj: [{ id: ysxm, name: ysxmname }] });
+            }
+        }
+    };
+    //赋值费用类型（辅助）（提交时触发）
+    WfForm.registerCheckEvent(WfForm.OPER_SUBMIT, function (callback) {
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fylx = WfForm.getFieldValue("field58371_" + rowIndex);
+                var fylxname = WfForm.getBrowserShowName("field58371_" + rowIndex);
+                var fylxfz = WfForm.getFieldValue("field60713_" + rowIndex);
+                if (fylxfz == '') { //费用类型（辅助）为空时，明细预算项目与主表预算项目一致
+                    WfForm.changeFieldValue("field60713_" + rowIndex, { value: fylx, specialobj: [{ id: fylx, name: fylxname }] });
+                }
+            }
+        }
+        callback();
+    });
+
+    //费用类型与费用类型（辅助）不一致时置空明细预算项目 （明细字段费用类型值变更时触发）
+    WfForm.bindDetailFieldChangeEvent("field58371,field60713", function (id, rowIndex, value) {
+        checkFYLX();
+    });
+    function checkFYLX() {
+        var ysxm = WfForm.getFieldValue("field58557");
+        var ysxmname = WfForm.getBrowserShowName("field58557");
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fylx = WfForm.getFieldValue("field58371_" + rowIndex);
+                var fylxname = WfForm.getBrowserShowName("field58371_" + rowIndex);
+                var fylxfz = WfForm.getFieldValue("field60713_" + rowIndex);
+                var fylxfzname = WfForm.getBrowserShowName("field60713_" + rowIndex);
+                if (fylx != fylxfz && fylx != '' && fylxfz != '') { //费用类型与费用类型（辅助）不一致时，明细预算项目置空
+                    WfForm.changeFieldValue("field58993_" + rowIndex, { value: '', specialobj: [{ id: '', name: '' }] });
+                }
+            }
+        }
+    };
+
+    </script>
+</body>
+</html>

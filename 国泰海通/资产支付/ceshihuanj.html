@@ -1,0 +1,152 @@
+    <script type="text/javascript" src="/GTJA_E9/js/download.js?version=1.000"></script>
+    <script type="text/javascript" src="/GTJA_E9/js/calcuteLW_WB.js?version=1.000"></script>
+    <!-- script代码，如果需要引用js文件，请使用与HTML中相同的方式。 -->
+    <script type="text/javascript">
+/* 增加提单校验：【财务审核】、【财务复核】节点
+1、支付类别=【固定资产购买】/【无形资产购买】，且付款类型等于【分期验收款】、【一次性付款】时，在提交时加个校验，首付款+验收款+尾款的总金额应当小于等于合同总金额；
+2、支付类别=【固定资产购买】/【无形资产购买】，且付款类型等于【分期验收款】、【一次性付款】时时，在提交时加个校验，首付款+验收款+尾款的总金额应当大于等于资产合计 */
+    WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+        var payCate = WfForm.getFieldValue("field61919");//支付类别
+        var payType = WfForm.getFieldValue("field61920");//付款类型
+        var totalAmount = parseFloat(WfForm.getFieldValue("field62090") || 0);//合同总金额
+        var firstAmount = parseFloat(WfForm.getFieldValue("field62091") || 0);//首付款金额（合同累计支付金额）- 付款信息区：支付金额合计
+        var checkAmount = parseFloat(WfForm.getFieldValue("field62101") || 0);//验收款金额（付款信息区：支付金额合计）
+        var tailAmount = parseFloat(WfForm.getFieldValue("field62084") || 0);//尾款金额（资产尾款金额（含税））
+        var assetAmount = parseFloat(WfForm.getFieldValue("field62103") || 0);//资产合计（资产入库明细区金额合计）
+        if ((payCate == '7' || payCate == '8') && (payType == '0' || payType == '2')) {
+            // 修正：首付款+验收款+尾款，去掉抵消的错误计算
+            var sumAmount = (firstAmount - checkAmount) + checkAmount + tailAmount;
+            if (sumAmount > totalAmount) {
+                WfForm.showMessage("首付款+验收款+尾款金额总和不能大于合同总金额", 2, 5);
+                callback(false);
+                return;
+            }
+            if (sumAmount < assetAmount) {
+                WfForm.showMessage("首付款+验收款+尾款金额总和不能小于资产合计", 2, 5);
+                callback(false);
+                return;
+            }
+        }
+        // 条件不触发时，放行提交
+        callback(true);
+    });
+    // OA签报单
+    jQuery("#openurl").html("<input class='ant-btn ant-btn-primary' type='button' style='max-width: 120px;background: #2db7f5 !important; color: white;'value='查看OA审批单';_disabled='true' onclick='openurl()' ></input>");
+    function openurl() {
+        var field13557value = WfForm.getFieldValue("field62042");
+        if (field13557value != "" && field13557value != undefined) {
+            var reg = new RegExp("[\\u4E00-\\u9FFF]+", "g");
+            if (reg.test(field13557value)) {
+                WfForm.showMessage("历史的单据，请查看协议单内容。");
+            } else {
+                var tourl = "/gtja/jsp/openUrl.jsp?piid=" + field13557value;
+                window.open(tourl, "_blank");
+            }
+        } else {
+            WfForm.showMessage("合同协议单,不能为空。");
+        }
+    }
+    //来源系统为实物展示申购单号
+    jQuery(document).ready(function () {
+        var lyxt = WfForm.getFieldValue("field62077");//来源系统
+        if (lyxt == '1') {
+            $(".zssbsgd").show()
+        } else {
+            $(".zssbsgd").hide();
+        }
+    });
+        //申购单信息（主表设备申购单不为空时，显示该区域，为空时该区域则不显示）
+        sbsgd();
+        WfForm.bindFieldChangeEvent("field62052", function (obj, id, value) {
+            sbsgd();
+        });
+        function sbsgd() {
+            var SBSGD = WfForm.getFieldValue("field62052");
+            if (SBSGD != '') {
+                $(".sbsgd").show();
+            } else {
+                $(".sbsgd").hide();
+            }
+        };
+        //是否生成资产卡片为空时隐藏
+        isCreateZckp();
+        WfForm.bindFieldChangeEvent("field62083", function (obj, id, name, value) {
+            isCreateZckp();
+        });
+        function isCreateZckp() {
+            var isCreate = WfForm.getFieldValue("field62083");
+            if (isCreate == "0") {
+                $(".zcrk").show();
+            } else {
+                $(".zcrk").hide();
+            }
+        };
+        // 是否生成资产卡片：装修改造工程默认为否，经办人选择是否改为是；经办人及财务审核可修改；提醒一个合同只能验收一次
+        checkYwk();
+    function checkYwk() {
+        var zflb = WfForm.getFieldValue("field62071");
+        var fklx = WfForm.getFieldValue("field62072");
+        if ((zflb == '7' || zflb == '8' || zflb == '9') && fklx == '2') {
+            $(".wk").show();
+        } else {
+
+            $(".wk").hide();
+        }
+    };
+
+        // 分摊
+        WfForm.bindFieldChangeEvent("field62043,field62088", function (obj, id, value) {//是否分摊
+            ftShow("1");
+        });
+        setTimeout(function () {
+            var count = WfForm.getDetailRowCount("detail_1");
+            if (parseInt(count) < 1) {
+                ftShow("1");
+            } else {
+                ftShow("");
+            }
+        }, 200);
+        function ftShow(type) {
+            $(".ft").hide();
+            var ft = WfForm.getFieldValue("field62043");
+            if (ft == '1' || ft == '0') {
+                $(".ft").show();
+            }
+        }
+        //显示签报单
+        showqbd();
+        WfForm.bindFieldChangeEvent("field62074,field62042,field62092,field62096", function (obj, id, value) {
+            showqbd();
+        });
+        function showqbd() {
+            var sfyoalc = WfForm.getFieldValue("field62074");
+            if (sfyoalc == '0') {
+                $(".bcxx").show();
+                $(".htid").show();
+                $(".qbdbh").show();
+                $(".yysqbh").show();
+                var htid = WfForm.getFieldValue("field62042");//OA协议单
+                var qbdbh = WfForm.getFieldValue("field62092");//签报单编号
+                var yysqbh = WfForm.getFieldValue("field62096");//用印申请编号
+                if (htid == '' && qbdbh == '' && yysqbh == '') {
+                } else if (htid != '' && qbdbh == '' && yysqbh == '') {
+                    $(".htid").show();
+                    $(".qbdbh").hide();
+                    $(".yysqbh").hide();
+                } else if (htid == '' && qbdbh != '' && yysqbh == '') {
+                    $(".htid").hide();
+                    $(".qbdbh").show();
+                    $(".yysqbh").hide();
+                } else if (htid == '' && qbdbh == '' && yysqbh != '') {
+                    $(".htid").hide();
+                    $(".qbdbh").hide();
+                    $(".yysqbh").show();
+                }
+            } else {
+                $(".bcxx").hide();
+                $(".htid").hide();
+                $(".qbdbh").hide();
+                $(".yysqbh").hide();
+            }
+        };
+    </script>

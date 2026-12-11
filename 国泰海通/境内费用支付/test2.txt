@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        // 入账费用金额：费用明细区【报销金额】-【发票税额】+【进项转出税额】+劳务信息区【个人所得税】+劳务信息区【增值税】（按发票+明细行计算）
+        WfForm.bindDetailFieldChangeEvent("field59172,field59143,field59185,field59169,field59206,field59203,field59198", function (id, rowIndex, value) {
+            setTimeout(function () {
+                getrzfyje();
+            }, 200);
+        });
+
+        WfForm.bindFieldChangeEvent("field59307", function (obj, id, value) {
+            setTimeout(function () {
+                getrzfyje();
+            }, 200);
+        });
+        //载入时触发
+        jQuery(document).ready(function () {
+            setTimeout(function () {
+                getrzfyje();
+            }, 500);
+        });
+        function getrzfyje() {
+            var rowArr2 = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+            for (var i = 0; i < rowArr2.length; i++) {
+                var rowIndex = rowArr2[i];
+                if (rowIndex !== "" && rowIndex !== undefined) {
+                    var fp = WfForm.getFieldValue("field59172_" + rowIndex);
+                    var bxje = WfForm.getFieldValue("field59143_" + rowIndex);
+                    var fpse = WfForm.getFieldValue("field59167_" + rowIndex);//发票税额修改为可抵扣税额
+                    var jxzcse = WfForm.getFieldValue("field59169_" + rowIndex);
+                    var rzfy = parseFloat(isnull(bxje)) - parseFloat(isnull(fpse)) + parseFloat(isnull(jxzcse));
+                    var rowArr = WfForm.getDetailAllRowIndexStr("detail_6").split(",");
+                    for (var j = 0; j < rowArr.length; j++) {
+                        var index = rowArr[j];
+                        var fphm = WfForm.getFieldValue("field59206_" + index);
+                        if (fphm == fp) {
+                            var sjfyje = isnull(WfForm.getFieldValue("field59209_" + index));
+                            if (parseFloat(sjfyje) != 0) {
+                                rzfy = sjfyje;
+                            } else {
+                                var grsds = WfForm.getFieldValue("field59203_" + index);
+                                var zzs = WfForm.getFieldValue("field59198_" + index);
+                                rzfy = parseFloat(isnull(rzfy)) + parseFloat(isnull(grsds)) + parseFloat(isnull(zzs));
+                            }
+                        }
+                    }
+                    //
+                    WfForm.changeFieldValue("field59171_" + rowIndex, { value: parseFloat(rzfy).toFixed(2) });
+                }
+            }
+        }
+
+        function isnull(value) {
+            if (value == '' || value == undefined) {
+                return 0;
+            }
+            return value;
+        }
+    </script>
+</body>
+
+</html>

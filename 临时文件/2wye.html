@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        function getzcmx12() {
+            // 先看有没有申购单
+            var count = WfForm.getDetailRowCount("detail_11");
+            if (parseInt(count) > 0) {
+                WfForm.delDetailRow("detail_12", "all");
+                var rowArr = WfForm.getDetailAllRowIndexStr("detail_11").split(",");
+                for (var i = 0; i < rowArr.length; i++) {
+                    var rowIndex = rowArr[i];
+                    if (rowIndex !== "") {
+                        var sgbh = WfForm.getFieldValue("field61986_" + rowIndex);
+                        if (sgbh != '') {
+                            var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?sgbh=" + sgbh;
+                            jQuery.ajax({
+                                url: url,
+                                type: "get",
+                                processData: false,
+                                data: "",
+                                dataType: "json",
+                                async: true,//
+                                success: function (data) {
+                                    if (data.ZC_CODE != '') {
+                                        WfForm.addDetailRow("detail_12", {
+                                            field62008: { value: "2" }, // 默认为生成
+                                            field61999: { value: sgbh },
+                                            field61991: { value: data.ZC_CODE },
+                                            field61992: { value: data.ZC_NAME },
+                                            field61993: { value: data.SL },
+                                            field61994: { value: data.JE },
+                                            field61996: { value: data.RKR },
+                                            field61997: { value: data.RK_TIME }
+                                        });
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+            } else {
+                var zflb = WfForm.getFieldValue("field62071"); // 7固定资产购买 8无形资产购买 9装修改造工程 10低值易耗品 11运维费用
+                var sfsczckp = WfForm.getFieldValue("field62083"); //0是 1否
+                if (zflb == '8' && sfsczckp == '0') {
+                    WfForm.delDetailRow("detail_12", "all");
+                    var htxybh = WfForm.getFieldValue("field62042");
+                    var bxjehj = WfForm.getFieldValue("field62100");
+                    var qbdbh = WfForm.getFieldValue("field62049");//签报单编号
+                    var bt = WfForm.getFieldValue("field62089");//标题
+                    var htzje = WfForm.getFieldValue("field62090");
+                    WfForm.addDetailRow("detail_12", {
+                        field62008: { value: "0" }, // 默认为生成
+                        field61999: { value: htxybh },
+                        field62007: { value: bxjehj },
+                        field61993: { value: "1" },
+                        //field62005: {value: "555_105"},
+                        field61999: { value: qbdbh },
+                        field61994: { value: htzje },
+                        field61992: { value: bt }
+                    });
+                    setTimeout(function () {
+                        var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+                        for (var i = 0; i < rowArr.length; i++) {
+                            var rowIndex = rowArr[i];
+                            if (rowIndex !== "") {
+                                var sl2 = getMaxSl();
+                                var sl = '';
+                                if (parseFloat(sl2).toFixed(2) == 0.06) {
+                                    sl = '0';
+                                } else if (parseFloat(sl2).toFixed(2) == 0.09) {
+                                    sl = '1';
+                                } else if (parseFloat(sl2).toFixed(2) == 0.13) {
+                                    sl = '2';
+                                }
+                                WfForm.changeFieldValue("field62002_" + rowIndex, { value: sl });
+                                WfForm.changeFieldAttr("field61999_" + rowIndex, 1); // 申购单号
+                                WfForm.changeFieldAttr("field62005_" + rowIndex, 1); // 资产类别
+                                WfForm.changeFieldAttr("field61991_" + rowIndex, 1); // 资产编号
+                                WfForm.changeFieldAttr("field61992_" + rowIndex, 1); // 名称
+                                WfForm.changeFieldAttr("field61993_" + rowIndex, 1); // 数量
+                                WfForm.changeFieldAttr("field61994_" + rowIndex, 1); // 含税金额
+                                WfForm.changeFieldAttr("field62002_" + rowIndex, 1); // 税率
+                                WfForm.changeFieldAttr("field62006_" + rowIndex, 1); // 进项税
+                                WfForm.changeFieldAttr("field62007_" + rowIndex, 1); // 资产原币原值
+                                WfForm.changeFieldAttr("field61990_" + rowIndex, 1); // 使用人姓名
+                                WfForm.changeFieldAttr("field61998_" + rowIndex, 1); // 使用人部门
+                                WfForm.changeFieldAttr("field61996_" + rowIndex, 1); // 入库人
+                                WfForm.changeFieldAttr("field61997_" + rowIndex, 1); // 入库时间
+                                WfForm.changeFieldAttr("field62000_" + rowIndex, 1); // 税额
+                            }
+                        }
+                    }, 200);
+                } else { // 第三方传入的做处理，未传入的不管
+                    var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+                    for (var i = 0; i < rowArr.length; i++) {
+                        var rowIndex = rowArr[i];
+                        if (rowIndex !== "") {
+                            var zcbh = WfForm.getFieldValue("field61991");
+                            if (zcbh != '') {
+                                var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?zcbh=" + zcbh;
+                                jQuery.ajax({
+                                    url: url,
+                                    type: "get",
+                                    processData: false,
+                                    data: "",
+                                    dataType: "json",
+                                    async: true,//
+                                    success: function (data) {
+                                        WfForm.changeFieldValue("field62008_" + rowIndex, { value: "1" }); // 默认第三方
+                                        WfForm.changeFieldValue("field61992_" + rowIndex, { value: data.ZC_NAME });
+                                        WfForm.changeFieldValue("field61993_" + rowIndex, { value: data.SL });
+                                        WfForm.changeFieldValue("field61994_" + rowIndex, { value: data.JE });
+                                        WfForm.changeFieldValue("field61996_" + rowIndex, { value: data.RKR });
+                                        WfForm.changeFieldValue("field61997_" + rowIndex, { value: data.RK_TIME });
+                                        WfForm.changeFieldValue("field61999_" + rowIndex, { value: data.SGDH });
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

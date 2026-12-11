@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+WfForm.registerCheckEvent(WfForm.OPER_SAVE+","+WfForm.OPER_SUBMIT, function(callback) {
+    const mainBudget = parseFloat(WfForm.getFieldValue("field252467"));
+    let hasError = false;
+    let rowIndex = 1; // 明细行号从1开始
+    while (true) {
+        const itemFieldMark = `field22465_${rowIndex}`;
+        const itemValue = WfForm.getFieldValue(itemFieldMark);
+        if (!itemValue) break;
+        if (itemValue == "8" || itemValue =="9") {
+            // 获取当前行金额（field22467）
+            const amountFieldMark = `field22467_${rowIndex}`;
+            const amount = parseFloat(WfForm.getFieldValue(amountFieldMark));
+            if (!isNaN(amount) && amount > mainBudget) {
+                WfForm.showMessage(`注册及版面费:${amount}人民币（元）超过预算合计:${mainBudget}人民币（元），禁止提交！`);
+                hasError = true;
+                break;
+            }
+        }
+        rowIndex++;
+    }
+    if (hasError) {
+        return; // 阻止提交
+    } else {
+        callback(); // 允许提交
+    }
+});
+
+
+
+
+    WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+        let ysjehj = parseFloat(WfForm.getFieldValue("field252467"));
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_1").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var xm = WfForm.getFieldValue("field22465_" + rowIndex);
+                if (xm == "8" || xm == "9") {
+                    var zj = parseFloat(WfForm.getFieldValue("field22467_" + rowIndex));
+                    if (zj > ysjehj) {
+                        WfForm.showMessage(`注册及版面费:${zj}人民币（元）超过预算合计:${ysjehj}人民币（元），禁止提交！`);
+                    } else {
+                        callback();
+                    }
+                }
+            }
+        }
+    });
+
+
+WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+    let checkPass = true;
+    let ysjehj = parseFloat(WfForm.getFieldValue("field252467")) || 0;
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+    for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+            var xm = WfForm.getFieldValue("field22465_" + rowIndex);
+            if (xm == "8" || xm == "9") {
+                var zj = parseFloat(WfForm.getFieldValue("field22467_" + rowIndex)) || 0;
+                if (zj > ysjehj) {
+                    WfForm.showMessage(`注册及版面费:${zj}人民币（元）超过预算合计:${ysjehj}人民币（元），禁止提交！`);
+                    checkPass = false;
+                    break;
+                }
+            }
+        }
+    }
+    if (checkPass) {
+        callback();
+    }
+});
+
+
+
+
+//明细“注册及版面费” 项目（field22465 值为 8）的金额（field22467）超过主表预算合计（field252467）时阻止提交流程
+    WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+        var hj = 0;
+        let ysjehj = parseFloat(WfForm.getFieldValue("field252467")) || 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var xm = WfForm.getFieldValue("field22465_" + rowIndex);
+                if (xm == "8" || xm == "9") {
+                    var zj = parseFloat(WfForm.getFieldValue("field22467_" + rowIndex)) || 0;
+                    hj = parseFloat(hj) + parseFloat(zj);
+                }
+            }
+        }
+        if (parseFloat(hj) > parseFloat(ysjehj)) {
+            WfForm.showMessage(`项目:${zj}人民币（元）超过预算合计:${ysjehj}人民币（元），禁止提交！`);
+        }else {
+            callback();
+        }
+    });
+
+
+    jQuery(document).ready(function () {
+        var yglx = WfForm.getFieldValue("field12018"); // 获取员工类型字段的值（0，1，2，3）隐藏涉密载体清退移交
+        if (yglx == "0" || yglx == "1" || yglx == "2" || yglx == "3") {
+            WfForm.changeFieldAttr("field339965", 5); // 隐藏涉密载体清退移交
+        } else {
+            WfForm.changeFieldAttr("field339965", 3); // 必填涉密载体清退移交  
+        };
+    });
+
+
+
+ //当前操作者属于专项办成员显示必填是否专项办
+    jQuery(document).ready(function () {
+            var userid = WfForm.getFieldValue("field22771");
+            var zxbbmcy = WfForm.getFieldValue("field340024");
+            if (("," + zxbbmcy + ",").indexOf("," + userid + ",") > -1) {
+                $(".zxb").show();
+            } else {
+                $(".zxb").hide();
+            }
+    });
+    
+
+    </script>
+</body>
+
+</html>

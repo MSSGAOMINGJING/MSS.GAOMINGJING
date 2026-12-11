@@ -1,0 +1,55 @@
+<script>
+//来源系统== 2 隐藏项目预算区否则显示
+jQuery(document).ready(function(){
+    var lyxt = WfForm.getFieldValue("field62494");
+    if(lyxt == "2"){
+        $(".xmysq").hide();
+    }else{
+        $(".xmysq").show();
+    }
+});
+
+   //显示签报单
+    showqbd();
+    WfForm.bindFieldChangeEvent("field59461,field59474,field59466,field59484", function (obj, id, value) {
+        showqbd();
+    });
+    function showqbd() {
+        var sfyoalc = WfForm.getFieldValue("field59461");
+        if (sfyoalc == '0') {
+            $(".bcxx").show();
+            $(".htid").show();
+            $(".qbdbh").show();
+            $(".yysqbh").show();
+            var htid = WfForm.getFieldValue("field59474");//OA协议单
+            var qbdbh = WfForm.getFieldValue("field59466");//签报单编号
+            var yysqbh = WfForm.getFieldValue("field59484");//用印申请编号
+            if (htid == '' && qbdbh == '' && yysqbh == '') {
+            } else if (htid != '' && qbdbh == '' && yysqbh == '') {
+                $(".htid").show();
+                $(".qbdbh").hide();
+                $(".yysqbh").hide();
+            } else if (htid == '' && qbdbh != '' && yysqbh == '') {
+                $(".htid").hide();
+                $(".qbdbh").show();
+                $(".yysqbh").hide();
+            } else if (htid == '' && qbdbh == '' && yysqbh != '') {
+                $(".htid").hide();
+                $(".qbdbh").hide();
+                $(".yysqbh").show();
+            }
+            if (htid == '') {
+            } else {
+                jQuery("#myiframe").attr("src", "/gtja_project/oahtxyd.jsp?htid=" + htid);
+            }
+        } else {
+            $(".bcxx").hide();
+            $(".htid").hide();
+            $(".qbdbh").hide();
+            $(".yysqbh").hide();
+        }
+    }
+
+
+
+</script>

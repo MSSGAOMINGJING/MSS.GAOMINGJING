@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <script>
+ //赋值收款单位
+    WfForm.bindDetailFieldChangeEvent("field60210", function (id, rowIndex, value) {
+        var skdwbcxx = WfForm.getFieldValue("field60210_" + rowIndex);
+        var skdwbcxxxsz = WfForm.getBrowserShowName("field60210_" + rowIndex);
+        if (skdwbcxx != "") {
+            WfForm.changeFieldValue("field59411_"+ rowIndex , { value: skdwbcxx, specialobj: [{ id: skdwbcxx, name: skdwbcxxxsz }] });
+        }
+    });
+
+
+    //分页模版3
+    jQuery().ready(function () {
+      var qkbmtd = WfForm.getBrowserShowName("field20630"); //浏览框显示值 请款部门/团队
+      var biaoti = WfForm.getSelectShowName("field57957"); //选择框显示值 打印模版标题
+      var cbgkbmtd = WfForm.getBrowserShowName("field20633");//成本归口部门/团队
+      var zjlynew = WfForm.getBrowserShowName("field40950");//资金来源
+      var zjlyitcgd = WfForm.getBrowserShowName("field105442");//资金来源IT采购多
+      var qkbm = WfForm.getFieldValue("field20630");//判断取值
+      var nblxh = WfForm.getBrowserShowName("field21783");//内部立项号
+      var hthddh = WfForm.getBrowserShowName("field51463");//合同号/订单号
+      var yfk = WfForm.getFieldValue("field81447");//获取单个字段值 请款申请预付款
+      var qksy = WfForm.getBrowserShowName("field50968");//请款事由
+      var fkbzfy3 = WfForm.getFieldValue("field20637");//付款备注
+      var qksyxsbwfymb3 = WfForm.getFieldValue("field20639");//请款事由详述备忘
+      var qkrfy3 = WfForm.getBrowserShowName("field20627");//请款人
+      var fkrqfy3 = WfForm.getBrowserShowName("field64942");//付款日期
+      var ysflfy3 = WfForm.getBrowserShowName("field52500");//预算分类
+      var dhfy3 = WfForm.getFieldValue("field20626");//单号
+      var yfkxyfy3 = WfForm.getSelectShowName("field81444");//预付款选项
+      $('.qkbmtd').text(qkbmtd)
+      $('.biaoti').text(biaoti)
+      $('.cbgkbmtd').text(cbgkbmtd)
+      if (qkbm == '55' || qkbm == '5526' || qkbm == '24051' || qkbm == '24052') {
+        $('.zjlyfy3').text(zjlyitcgd)
+      } else {
+        $('.zjlyfy3').text(zjlynew)
+      }
+      $('.nblxh').text(nblxh)
+      $('.hthddh').text(hthddh)
+      $('.yfk').text(yfk)
+      if (fkbzfy3 == '') {
+        $('.qksy').text(qksy)
+      } else {
+        $('.qksy').text(fkbzfy3)
+      }
+      $('.qksyxsbwfymb3').text(qksyxsbwfymb3)
+      $('.qkr').text(qkrfy3)
+      $('.fkrqfy3').text("付款日期" + fkrqfy3)
+      $('.ysflfy3').text(ysflfy3)
+      $('.dhfy3').text(dhfy3)
+      $('.yfkxyfy3').text(yfkxyfy3 + '<br>' + "请款事由" + qksy)+  "请款事由" + qksy 
+    });
+    jQuery().ready(function () {
+      var qksyfy3 = WfForm.getFieldValue("field50968");
+      var xmfl = WfForm.getFieldValue("field253475");
+      if (qksyfy3 == '3' && (xmfl == '0' || xmfl == '1' || xmfl == '2')) {
+        $(".dyfy").show();
+      } else {
+        $(".dyfy").hide();
+      }
+    });
+
+    //--------------------------------------------------
+    //备注显示隐藏
+    jQuery().ready(function () {
+      var fkbz = WfForm.getFieldValue("field20637");
+      if (fkbz == '') {
+        $(".bz").hide();
+      } else {
+        $(".bz").show();
+      }
+    });
+
+    jQuery().ready(function () {
+      var yfkxx = WfForm.getFieldValue("field81444");
+      if (yfkxx == '1' || yfkxx == '4' || yfkxx == '3') {
+        $(".qksqyfk").show();
+      } else {
+        $(".qksqyfk").hide();
+      }
+    });
+
+    //领导审批根据当前节点操作者显示隐藏意见
+    jQuery().ready(function () {
+      var ldzr = WfForm.getFieldValue("field139943");//获取领导节点登录者
+      if (ldzr == '27') {
+        $('.zrqy').show();//主任乔宇意见显示
+        $('.zrwp').hide();//主任王平意见隐藏
+      } else if (ldzr == '1020') {
+        $('.zrqy').show();//主任乔宇意见显示
+        $('.zrwp').show();//主任王平意见显示
+      } else {
+        $('.zrqy').hide();//主任乔宇意见隐藏
+        $('.zrwp').hide();//主任王平意见隐藏
+      }
+
+    })
+
+    //合同号或订单号选择不为“空”时，合同号/订单号文本字段隐藏
+    jQuery().ready(function () {
+      var htdd = WfForm.getFieldValue("field51463");
+      if (htdd == '46') {
+        WfForm.changeFieldAttr("field53452", 1);
+        WfForm.changeFieldAttr("field51463", 4);
+      } else {
+        WfForm.changeFieldAttr("field53452", 4); //合同号/订单号文本字段隐藏
+        WfForm.changeFieldValue("field53452", { value: "" });
+        WfForm.changeFieldAttr("field51463", 1);
+      }
+    });
+    jQuery().ready(function () {
+      var qksqld = WfForm.getFieldValue("field50968");
+      if (qksqld !== '3') {
+        WfForm.changeFieldAttr("field21880", 4);//实发
+      } else if (qksqld == '3') {
+        WfForm.changeFieldAttr("field21880", 1);
+      }
+
+    });
+
+    //是否划转显示隐藏控制
+    jQuery().ready(function () {
+      var sfhz = WfForm.getFieldValue("field76542");//获取是否划转的值
+
+      var skfhm = WfForm.getFieldValue("field20628");//获取收款方户名
+      var skfzh = WfForm.getFieldValue("field20631");//获取收款方账户
+      var skfkhhjzh = WfForm.getFieldValue("field20634");//获取收款方开户行及支行
+      // var yf = parseFloat(WfForm.getFieldValue("field21879")).toFixed(2);//获取应发
+      var hthddhwb = WfForm.getFieldValue("field53452");//获取合同号订单号文本
+
+      $('.skfhm').text(skfhm)//划转模板：单元格赋值收款方户名
+      $('.skfzh').text(skfzh)//划转模板：单元格赋值收款方账户
+      $('.skfkhhjzh').text(skfkhhjzh)//划转模板：单元格赋值收款方开户行及支行
+      // $('.yf').text(yf)//划转模板：单元格赋值应发
+      $('.hthddhwb').text(hthddhwb)//划转模板：单元格赋值合同号订单号文本
+
+      // console.log(sfhz)
+
+      var sfldsp = WfForm.getFieldValue("field97942");//获取是否领导审批字段值
+      var zjzt = WfForm.getFieldValue("field41443");//获取资金主体字段值
+
+      if (sfhz == '0') {//若是否划转为是
+        $('.hz').show();//划转相关显示
+        $('.fhz').hide();//非划转相关隐藏
+
+        if (sfldsp == '0') {
+          $('.zrsp').show()
+          if (zjzt == '1') {//若资金主体为浦江
+            $('.pj').show()
+            $('.sh').hide()
+          } else if (zjzt == '2') {
+            $('.pj').hide()
+            $('.sh').show()
+          }
+        } else {
+          $('.zrsp').hide()
+        }
+      } else {
+        if (sfldsp == '0') {
+          $('.zrsp').show()
+          if (zjzt == '1') {//若资金主体为浦江
+            $('.pj').show()
+            $('.sh').hide()
+          } else if (zjzt == '2') {
+            $('.pj').hide()
+            $('.sh').show()
+          }
+        } else {
+          $('.zrsp').hide()
+        }
+        // console.log('进入是否划转不为0')
+        $('.fhz').show();//非划转相关显示
+        $('.hz').hide();//划转相关隐藏
+      }
+    });
+
+    //请款事由是否打印详情显示隐藏控制
+    jQuery().ready(function () {
+      var qksysfdyxq = WfForm.getFieldValue("field76550");//获取请款事由是否打印详情
+
+      var qksyxsbw = WfForm.getFieldValue("field20639");//获取请款事由详述备忘
+      $('.qksyxsbw').text(qksyxsbw)//划转模板：单元格赋值收款方户名
+
+      if (qksysfdyxq == '0') {
+        $('.bwSH').show();//请款事由详述备忘相关显示
+      } else {
+        $('.bwSH').hide();//请款事由详述备忘相关隐藏
+      }
+    });
+
+    jQuery().ready(function () {
+      var qkbm = WfForm.getFieldValue("field20630");
+      if (qkbm == '55' || qkbm == '5526' || qkbm == '24051' || qkbm == '24052') {
+        $(".zjlyall").hide();
+        $(".zjlyitcg").show();
+        // WfForm.changeFieldAttr("field40950", 2);
+        // WfForm.changeFieldValue("field40950", {value:""});
+        // WfForm.changeFieldAttr("field80448", 3);
+
+      } else {
+        $(".zjlyall").show();
+        $(".zjlyitcg").hide();
+        // WfForm.changeFieldAttr("field40950", 3);
+        // WfForm.changeFieldAttr("field80448", 2);
+        // WfForm.changeFieldValue("field80448", {value:""});
+      }
+    });
+
+    jQuery().ready(function () {
+      var yjbmsprfy1 = WfForm.getFieldValue("field29950");
+      var zjsprfy1 = WfForm.getFieldValue("field232970");
+      var hasIntersection = yjbmsprfy1.some(item => zjsprfy1.includes(item));
+      alert(hasIntersection)
+      if (hasIntersection) {
+        $(".yjbmfzrfy1").hide();
+      } else {
+        $(".yjbmfzrfy1").show();
+      }
+    });
+
+
+
+  </script>
+
+
+  <script>
+    //分页模版3
+    jQuery().ready(function () {
+      var qkbmtd = WfForm.getBrowserShowName("field20630"); //浏览框显示值 请款部门/团队
+      var biaoti = WfForm.getSelectShowName("field57957"); //选择框显示值 打印模版标题
+      var cbgkbmtd = WfForm.getBrowserShowName("field20633");//成本归口部门/团队
+      var zjlynew = WfForm.getBrowserShowName("field40950");//资金来源
+      var zjlyitcgd = WfForm.getBrowserShowName("field105442");//资金来源IT采购多
+      var qkbm = WfForm.getFieldValue("field20630");//判断取值
+      var nblxh = WfForm.getBrowserShowName("field21783");//内部立项号
+      var hthddh = WfForm.getBrowserShowName("field51463");//合同号/订单号
+      var yfk = WfForm.getFieldValue("field81447");//获取单个字段值 请款申请预付款
+      var qksy = WfForm.getBrowserShowName("field50968");//请款事由
+      var fkbzfy3 = WfForm.getFieldValue("field20637");//付款备注
+      var qksyxsbwfymb3 = WfForm.getFieldValue("field20639");//请款事由详述备忘
+      var qkrfy3 = WfForm.getBrowserShowName("field20627");//请款人
+      var fkrqfy3 = WfForm.getBrowserShowName("field64942");//付款日期
+      var ysflfy3 = WfForm.getBrowserShowName("field52500");//预算分类
+      var dhfy3 = WfForm.getFieldValue("field20626");//单号
+      var yfkxyfy3 = WfForm.getSelectShowName("field81444");//预付款选项
+      $('.qkbmtd').text(qkbmtd)
+      $('.biaoti').text(biaoti)
+      $('.cbgkbmtd').text(cbgkbmtd)
+      if (qkbm == '55' || qkbm == '5526' || qkbm == '24051' || qkbm == '24052') {
+        $('.zjlyfy3').text(zjlyitcgd)
+      } else {
+        $('.zjlyfy3').text(zjlynew)
+      }
+      $('.nblxh').text(nblxh)
+      $('.hthddh').text(hthddh)
+      $('.yfk').text(yfk)
+      if (fkbzfy3 == '') {
+        $('.qksy').text(qksy)
+      } else {
+        $('.qksy').text(qksy + '  ' + fkbzfy3 + "（付款备注）")
+        // $('.fkbzfy3').text(fkbzfy3 + "（付款备注）")
+      }
+      $('.qksyxsbwfymb3').text(qksyxsbwfymb3)
+      $('.qkr').text(qkrfy3)
+      $('.fkrqfy3').text("付款日期" + fkrqfy3)
+      $('.ysflfy3').text(ysflfy3)
+      $('.dhfy3').text(dhfy3)
+      $('.yfkxyfy3').text(yfkxyfy3)
+    });
+
+    //显示隐藏分页3模版条件：请款事由 = 劳务费(3) and 项目分类 = 0 1 2
+    jQuery().ready(function () {
+      var qksyfy3 = WfForm.getFieldValue("field50968");
+      var xmfl = WfForm.getFieldValue("field253475");
+      if (qksyfy3 == '3' && (xmfl == '0' || xmfl == '1' || xmfl == '2')) {
+        $(".dyfy").show();
+      } else {
+        $(".dyfy").hide();
+      }
+    });
+
+    //--------------------------------------------------
+    //一级部门负责人属于逐级审批人
+    jQuery().ready(function () {
+      var yjbmsprfy1 = WfForm.getFieldValue("field29950");
+      var zjsprfy1 = WfForm.getFieldValue("field232970");
+      var hasIntersection = yjbmsprfy1.some(item => zjsprfy1.includes(item));
+      alert(hasIntersection)
+      if (hasIntersection) {
+        $(".yjbmfzrfy1").hide();
+      } else {
+        $(".yjbmfzrfy1").show();
+      }
+    });
+
+    //备注显示隐藏
+    jQuery().ready(function () {
+      var fkbz = WfForm.getFieldValue("field20637");
+      if (fkbz == '') {
+        $(".bz").hide();
+      } else {
+        $(".bz").show();
+      }
+    });
+
+    jQuery().ready(function () {
+      var yfkxx = WfForm.getFieldValue("field81444");
+      if (yfkxx == '1' || yfkxx == '4' || yfkxx == '3') {
+        $(".qksqyfk").show();
+      } else {
+        $(".qksqyfk").hide();
+      }
+    });
+
+    //领导审批根据当前节点操作者显示隐藏意见
+    jQuery().ready(function () {
+      var ldzr = WfForm.getFieldValue("field139943");//获取领导节点登录者
+      if (ldzr == '27') {
+        $('.zrqy').show();//主任乔宇意见显示
+        $('.zrwp').hide();//主任王平意见隐藏
+      } else if (ldzr == '1020') {
+        $('.zrqy').show();//主任乔宇意见显示
+        $('.zrwp').show();//主任王平意见显示
+      } else {
+        $('.zrqy').hide();//主任乔宇意见隐藏
+        $('.zrwp').hide();//主任王平意见隐藏
+      }
+
+    })
+
+    //合同号或订单号选择不为“空”时，合同号/订单号文本字段隐藏
+    jQuery().ready(function () {
+      var htdd = WfForm.getFieldValue("field51463");
+      if (htdd == '46') {
+        WfForm.changeFieldAttr("field53452", 1);
+        WfForm.changeFieldAttr("field51463", 4);
+        $(".hthddh").hide();
+      } else {
+        WfForm.changeFieldAttr("field53452", 4); //合同号/订单号文本字段隐藏
+        WfForm.changeFieldValue("field53452", { value: "" });
+        WfForm.changeFieldAttr("field51463", 1);
+        $(".hthddh").show();
+      }
+    });
+    jQuery().ready(function () {
+      var qksqld = WfForm.getFieldValue("field50968");
+      if (qksqld !== '3') {
+        WfForm.changeFieldAttr("field21880", 4);//实发
+      } else if (qksqld == '3') {
+        WfForm.changeFieldAttr("field21880", 1);
+      }
+
+    });
+
+    //是否划转显示隐藏控制
+    jQuery().ready(function () {
+      var sfhz = WfForm.getFieldValue("field76542");//获取是否划转的值
+
+      var skfhm = WfForm.getFieldValue("field20628");//获取收款方户名
+      var skfzh = WfForm.getFieldValue("field20631");//获取收款方账户
+      var skfkhhjzh = WfForm.getFieldValue("field20634");//获取收款方开户行及支行
+      // var yf = parseFloat(WfForm.getFieldValue("field21879")).toFixed(2);//获取应发
+      var hthddhwb = WfForm.getFieldValue("field53452");//获取合同号订单号文本
+
+      $('.skfhm').text(skfhm)//划转模板：单元格赋值收款方户名
+      $('.skfzh').text(skfzh)//划转模板：单元格赋值收款方账户
+      $('.skfkhhjzh').text(skfkhhjzh)//划转模板：单元格赋值收款方开户行及支行
+      // $('.yf').text(yf)//划转模板：单元格赋值应发
+      $('.hthddhwb').text(hthddhwb)//划转模板：单元格赋值合同号订单号文本
+
+      // console.log(sfhz)
+
+      var sfldsp = WfForm.getFieldValue("field97942");//获取是否领导审批字段值
+      var zjzt = WfForm.getFieldValue("field41443");//获取资金主体字段值
+
+      if (sfhz == '0') {//若是否划转为是
+        $('.hz').show();//划转相关显示
+        $('.fhz').hide();//非划转相关隐藏
+
+        if (sfldsp == '0') {
+          $('.zrsp').show()
+          if (zjzt == '1') {//若资金主体为浦江
+            $('.pj').show()
+            $('.sh').hide()
+          } else if (zjzt == '2') {
+            $('.pj').hide()
+            $('.sh').show()
+          }
+        } else {
+          $('.zrsp').hide()
+        }
+      } else {
+        if (sfldsp == '0') {
+          $('.zrsp').show()
+          if (zjzt == '1') {//若资金主体为浦江
+            $('.pj').show()
+            $('.sh').hide()
+          } else if (zjzt == '2') {
+            $('.pj').hide()
+            $('.sh').show()
+          }
+        } else {
+          $('.zrsp').hide()
+        }
+        // console.log('进入是否划转不为0')
+        $('.fhz').show();//非划转相关显示
+        $('.hz').hide();//划转相关隐藏
+      }
+    });
+
+    //请款事由是否打印详情显示隐藏控制
+    jQuery().ready(function () {
+      var qksysfdyxq = WfForm.getFieldValue("field76550");//获取请款事由是否打印详情
+
+      var qksyxsbw = WfForm.getFieldValue("field20639");//获取请款事由详述备忘
+      $('.qksyxsbw').text(qksyxsbw)//划转模板：单元格赋值收款方户名
+
+      if (qksysfdyxq == '0') {
+        $('.bwSH').show();//请款事由详述备忘相关显示
+      } else {
+        $('.bwSH').hide();//请款事由详述备忘相关隐藏
+      }
+    });
+
+    jQuery().ready(function () {
+      var qkbm = WfForm.getFieldValue("field20630");
+      if (qkbm == '55' || qkbm == '5526' || qkbm == '24051' || qkbm == '24052') {
+        $(".zjlyall").hide();
+        $(".zjlyitcg").show();
+        // WfForm.changeFieldAttr("field40950", 2);
+        // WfForm.changeFieldValue("field40950", {value:""});
+        // WfForm.changeFieldAttr("field80448", 3);
+
+      } else {
+        $(".zjlyall").show();
+        $(".zjlyitcg").hide();
+        // WfForm.changeFieldAttr("field40950", 3);
+        // WfForm.changeFieldAttr("field80448", 2);
+        // WfForm.changeFieldValue("field80448", {value:""});
+      }
+    });
+
+
+
+
+    jQuery().ready(function () {
+      function checkAndHide() {
+        var yjbmsprfy1 = WfForm.getFieldValue("field29950") || ""; // 一级部门负责人值
+        var zjsprfy1 = WfForm.getFieldValue("field232970") || ""; // 逐级审批人值
+        var yjbmArray = yjbmsprfy1.split(',');
+        var zjspArray = zjsprfy1.split(',');
+        var shouldHide = yjbmArray.some(value =>
+          zjspArray.includes(value.trim()) && value.trim() !== ""
+        );
+        if (shouldHide) {
+          $(".yjbmfzrfy1").hide();
+        } else {
+          $(".yjbmfzrfy1").show();
+        }
+      }
+      checkAndHide();
+    });
+
+
+
+
+
+    WfForm.bindFieldChangeEvent("field130462", function (obj, id, value) {
+      if (value != '') {
+        url = "/sys_pro/getAczc2.jsp?xqbmsyrdx=" + value;
+        jQuery.ajax({
+          url: url,
+          type: "post",
+          processData: false,
+          data: "",
+          dataType: "json",
+          async: false,
+          success: function (data) {
+            WfForm.changeFieldValue("field243503", {
+              value: data.msg,
+              specialobj: [
+                { id: data.msg, name: data.msg }
+              ]
+            });
+          }
+        });
+      } else {
+        WfForm.changeFieldValue("field243503", {
+          value: "",
+          specialobj: [
+            { id: "", name: "" }
+          ]
+        });
+      }
+    });
+
+
+    //WfForm.bindFieldChangeEvent("field70036", function (obj, id, value) {
+    WfForm.registerCheckEvent(WfForm.OPER_SAVE + "," + WfForm.OPER_SUBMIT, function (callback) {
+      var value = WfForm.getFieldValue("field231967");
+      if (value != '') {
+        url = "/sys_pro/getAczc2.jsp?xqbmsyrdx=" + value;
+        jQuery.ajax({
+          url: url,
+          type: "post",
+          processData: false,
+          data: "",
+          dataType: "json",
+          async: false,
+          success: function (data) {
+            WfForm.changeFieldValue("field244003", {
+              value: data.msg,
+              specialobj: [
+                { id: data.msg, name: data.msg }
+              ]
+            });
+          }
+        });
+      } else {
+        WfForm.changeFieldValue("field244003", {
+          value: "",
+          specialobj: [
+            { id: "", name: "" }
+          ]
+        });
+      }
+      callback();
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    //载入时触发应发劳务费计算-----------------------------------------------------------------------------------
+    setTimeout(function () {
+      // console.log(WfForm.getDetailAllRowIndexStr("detail_1"))
+      var rowIndexArr = WfForm.getDetailAllRowIndexStr("detail_1").split(',')
+      for (var i = 0; i < rowIndexArr.length; i++) {
+        var rowIndex = rowIndexArr[i];
+        var kssj = WfForm.getFieldValue("field37449_" + rowIndex);
+        var sfwjmgr = WfForm.getFieldValue("field244965_" + rowIndex);//是否为居民个人
+        var res = 0;
+        var tax = 0;
+        if (sfwjmgr == '0') {
+          // 税率分段计算逻辑
+          if (ksje <= 3660) {
+            tax = (ksje / 0.976) * 0.024; // 0.024税率档
+          } else if (ksje > 3660 && ksje <= 14010) {
+            tax = (ksje * 0.08 - 210) / 0.92; // 8%税率档
+          } else if (ksje > 14010 && ksje <= 27660) {
+            tax = (ksje * 0.16 - 1410) / 0.84; // 16%税率档
+          } else if (ksje > 27660 && ksje <= 37660) {
+            tax = (ksje * 0.2 - 2660) / 0.8; // 20%税率档
+          } else if (ksje > 37660 && ksje <= 56660) {
+            tax = (ksje * 0.24 - 4410) / 0.76; // 24%税率档
+          } else if (ksje > 56660 && ksje <= 79160) {
+            tax = (ksje * 0.28 - 7160) / 0.72; // 28%税率档
+          } else if (ksje > 79160) {
+            tax = (ksje * 0.36 - 15160) / 0.64; // 36%税率档
+          }
+          // 四舍五入处理（保留两位小数）
+          WfForm.changeFieldValue("field37451_" + rowIndex, { value: Number((tax + ksje).toFixed(2)) });//修改应发劳务费
+        } else {
+          if (Number(kssj) <= 800) {
+            res = 0;
+          } else if (Number(kssj) > 800 && Number(kssj) <= 3360) {
+            res = Number(kssj) / (1 - 0.2) * 0.2 - 200;
+          } else if (Number(kssj) > 3360 && Number(kssj) <= 21000) {
+            res = Number(kssj) / 0.84 * (1 - 0.2) * 0.2;
+          } else if (Number(kssj) > 21000 && Number(kssj) <= 49500) {
+            res = (Number(kssj) - 2000) / 0.76 * (1 - 0.2) * 0.3 - 2000;
+          } else if (Number(kssj) > 49500) {
+            res = (Number(kssj) - 7000) / 0.68 * (1 - 0.2) * 0.4 - 7000;
+          }
+          var realres = 0;
+          realres = Number(res) + Number(kssj);                           //if公式结果+发放金额
+          WfForm.changeFieldValue("field37451_" + rowIndex, { value: realres });//修改应发劳务费
+        }
+      }
+    }, 500);
+
+    //----------------------------新增应付劳务费逻辑处理------------------------------------------------------------   
+    jQuery(document).ready(function () {
+      WfForm.bindDetailFieldChangeEvent("field37449,field244965", function (id, rowIndex, value) {//发放金额
+        // console.log(WfForm.getDetailAllRowIndexStr("detail_1"))
+        var ffje = parseFloat(WfForm.getFieldValue("field37449_" + rowIndex)) || 0;  //发放金额
+        var sfwjmgr = WfForm.getFieldValue("field244965_" + rowIndex);//是否为居民个人
+        var res = 0;
+        var tax = 0;
+        if (sfwjmgr == '0') {
+          // 税率分段计算逻辑
+          if (ffje <= 3660) {
+            tax = (ffje / 0.976) * 0.024; // 0.024税率档
+          } else if (ffje > 3660 && ffje <= 14010) {
+            tax = (ffje * 0.08 - 210) / 0.92; // 8%税率档
+          } else if (ffje > 14010 && ffje <= 27660) {
+            tax = (ffje * 0.16 - 1410) / 0.84; // 16%税率档
+          } else if (ffje > 27660 && ffje <= 37660) {
+            tax = (ffje * 0.2 - 2660) / 0.8; // 20%税率档
+          } else if (ffje > 37660 && ffje <= 56660) {
+            tax = (ffje * 0.24 - 4410) / 0.76; // 24%税率档
+          } else if (ffje > 56660 && ffje <= 79160) {
+            tax = (ffje * 0.28 - 7160) / 0.72; // 28%税率档
+          } else if (ffje > 79160) {
+            tax = (ffje * 0.36 - 15160) / 0.64; // 36%税率档
+          }
+          // 四舍五入处理（保留两位小数）
+          WfForm.changeFieldValue("field37451_" + rowIndex, { value: Number((tax + ffje).toFixed(2)) });//修改应发劳务费
+        } else {
+          if (Number(ffje) <= 800) {
+            res = 0;
+          } else if (Number(ffje) > 800 && Number(ffje) <= 3360) {
+            res = Number(ffje) / (1 - 0.2) * 0.2 - 200;
+          } else if (Number(ffje) > 3360 && Number(ffje) <= 21000) {
+            res = Number(ffje) / 0.84 * (1 - 0.2) * 0.2;
+          } else if (Number(ffje) > 21000 && Number(ffje) <= 49500) {
+            res = (Number(ffje) - 2000) / 0.76 * (1 - 0.2) * 0.3 - 2000;
+          } else if (Number(ffje) > 49500) {
+            res = (Number(ffje) - 7000) / 0.68 * (1 - 0.2) * 0.4 - 7000;
+          }
+          var realres = 0;
+          realres = Number(res) + Number(ffje);                           //if公式结果+发放金额
+          WfForm.changeFieldValue("field37451_" + rowIndex, { value: realres });//修改应发劳务费
+        }
+
+      });
+    });
+
+    //--------------------------劳务个税新增逻辑----------------------------------------
+    //劳务费个税计算
+    WfForm.bindDetailFieldChangeEvent("field37451,field244965,field37449", function (id, rowIndex, value) {
+      var value = parseFloat(WfForm.getFieldValue("field37451_" + rowIndex)) || 0;  //应发劳务费
+      var sfwjmgr = WfForm.getFieldValue("field244965_" + rowIndex);//是否为居民个人
+      var ffje = parseFloat(WfForm.getFieldValue("field37449_" + rowIndex)) || 0;  //发放金额
+      var res = 0;
+      var tax = 0;
+      if (sfwjmgr == '0') {
+        // 税率分段计算逻辑
+        if (ffje <= 3660) {
+          tax = (ffje / 0.976) * 0.024; // 0.024税率档
+        } else if (ffje > 3660 && ffje <= 14010) {
+          tax = (ffje * 0.08 - 210) / 0.92; // 8%税率档
+        } else if (ffje > 14010 && ffje <= 27660) {
+          tax = (ffje * 0.16 - 1410) / 0.84; // 16%税率档
+        } else if (ffje > 27660 && ffje <= 37660) {
+          tax = (ffje * 0.2 - 2660) / 0.8; // 20%税率档
+        } else if (ffje > 37660 && ffje <= 56660) {
+          tax = (ffje * 0.24 - 4410) / 0.76; // 24%税率档
+        } else if (ffje > 56660 && ffje <= 79160) {
+          tax = (ffje * 0.28 - 7160) / 0.72; // 28%税率档
+        } else if (ffje > 79160) {
+          tax = (ffje * 0.36 - 15160) / 0.64; // 36%税率档
+        }
+        // 四舍五入处理（保留两位小数）
+        WfForm.changeFieldValue("field37452_" + rowIndex, { value: Number((tax).toFixed(2)) });//修改劳务费个税
+      } else {
+        if (Number(value) <= 800) {
+          res = 0;
+        } else if (Number(value) > 800 && Number(value) <= 4000) {
+          res = (Number(value) - 800) * 0.2;
+        } else if (Number(value) > 4000 && Number(value) <= 25000) {
+          res = Number(value) * (1 - 0.2) * 0.2;
+        } else if (Number(value) > 25000 && Number(value) <= 62500) {
+          res = Number(value) * (1 - 0.2) * 0.3 - 2000;
+        } else if (Number(value) > 62500) {
+          res = Number(value) * (1 - 0.2) * 0.4 - 7000;
+        }
+        WfForm.changeFieldValue("field37452_" + rowIndex, { value: res });//修改劳务费个税
+      }
+    });
+
+    //------------------------------------载入触发劳务费个税计算-------------------------------------
+    setTimeout(function () {
+      var rowIndexArr = WfForm.getDetailAllRowIndexStr("detail_1").split(',')
+      for (var i = 0; i < rowIndexArr.length; i++) {
+        var rowIndex = rowIndexArr[i];
+        var ks = WfForm.getFieldValue("field37451_" + rowIndex);
+        var sfwjmgr = WfForm.getFieldValue("field244965_" + rowIndex);//是否为居民个人
+        var ffje = parseFloat(WfForm.getFieldValue("field37449_" + rowIndex)) || 0;  //发放金额
+        var res = 0;
+        var tax = 0;
+        if (sfwjmgr == '0') {
+          // 税率分段计算逻辑
+          if (ffje <= 3660) {
+            tax = (ffje / 0.976) * 0.024; // 0.024税率档
+          } else if (ffje > 3660 && ffje <= 14010) {
+            tax = (ffje * 0.08 - 210) / 0.92; // 8%税率档
+          } else if (ffje > 14010 && ffje <= 27660) {
+            tax = (ffje * 0.16 - 1410) / 0.84; // 16%税率档
+          } else if (ffje > 27660 && ffje <= 37660) {
+            tax = (ffje * 0.2 - 2660) / 0.8; // 20%税率档
+          } else if (ffje > 37660 && ffje <= 56660) {
+            tax = (ffje * 0.24 - 4410) / 0.76; // 24%税率档
+          } else if (ffje > 56660 && ffje <= 79160) {
+            tax = (ffje * 0.28 - 7160) / 0.72; // 28%税率档
+          } else if (ffje > 79160) {
+            tax = (ffje * 0.36 - 15160) / 0.64; // 36%税率档
+          }
+          // 四舍五入处理（保留两位小数）
+          WfForm.changeFieldValue("field37452_" + rowIndex, { value: Number((tax).toFixed(2)) });//修改劳务费个税
+        } else {
+          if (Number(ks) <= 800) {
+            res = 0;
+          } else if (Number(ks) > 800 && Number(ks) <= 4000) {
+            res = (Number(ks) - 800) * 0.2;
+          } else if (Number(ks) > 4000 && Number(ks) <= 25000) {
+            res = Number(ks) * (1 - 0.2) * 0.2;
+          } else if (Number(ks) > 25000 && Number(ks) <= 62500) {
+            res = Number(ks) * (1 - 0.2) * 0.3 - 2000;
+          } else if (Number(ks) > 62500) {
+            res = Number(ks) * (1 - 0.2) * 0.4 - 7000;
+          }
+          WfForm.changeFieldValue("field37452_" + rowIndex, { value: res });//修改劳务费个税
+        }
+      }
+    }, 500);
+
+  //判断抄送人隐藏财务信息
+  jQuery(document).ready(function () {
+    window.setTimeout(function () {
+      var userid = WfForm.getGlobalStore().commonParam.currentUserid; //当前登录人 
+      if (userid == "990" || userid == "2731") {
+        $(".fyxx").hide();
+      }
+    }, 200);
+  });
+   
+
+jQuery(document).ready(function () {
+    // 获取多人力字段值并检查是否为空
+    var multiHrmValue = WfForm.getFieldValue("field104949");
+    var userid = WfForm.getGlobalStore().commonParam.currentUserid; //当前登录人
+    if (!multiHrmValue) return;
+    // 分割ID字符串并过滤空值
+    var idArray = multiHrmValue.split(",").filter(function(id) {
+        return id.trim() !== "";
+    });
+    // 需要检查的ID列表
+    var targetIds = ["1001", "1002", "1003"];
+    // 检查数组中是否包含任意一个目标ID
+    var containsTargetId = targetIds.some(function(targetId) {
+        return idArray.includes(targetId);
+    });
+    if (containsTargetId) {
+        $(".fyxx").hide();
+    }
+});
+
+//判断抄送人隐藏财务信息
+  jQuery(document).ready(function () {
+    window.setTimeout(function () {
+      // 获取多人力字段值和当前用户ID
+      var multiHrmValue = WfForm.getFieldValue("field256966");
+      var currentUserId = WfForm.getGlobalStore().commonParam.currentUserid;
+      currentUserId = String(currentUserId);
+      if (!multiHrmValue) return;
+      // 分割ID字符串并过滤空值
+      var idArray = multiHrmValue.split(",").filter(function (id) {
+        return id.trim() !== "";
+      });
+      // 检查当前用户ID是否在多人力字段中
+      if (idArray.includes(currentUserId)) {
+        // 当前用户在多人力字段中，执行相应操作
+        $(".fyxx").hide();
+      }
+    }, 200);
+  });
+
+function jyfs() {
+    var jyfs = WfForm.getFieldValue("field340477");
+    if (jyfs == "0") {
+      WfForm.changeFieldAttr("field340477", 3);//备注
+    } else{
+  }
+};
+  jyfs();
+WfForm.bindFieldChangeEvent("field340477", function(obj,id,value){
+    jyfs();
+});
+
+
+
+
+    // 是否生成资产卡片：装修改造工程默认为否，经办人选择是否改为是；经办人及财务审核可修改；提醒一个合同只能验收一次
+      WfForm.bindFieldChangeEvent("field60455,field60456", function (obj, id, value) {
+        var zflb = WfForm.getFieldValue("field60455");
+        var fklx = WfForm.getFieldValue("field60456");
+        if ((zflb == '7' || zflb == '8') && (fklx == '0' || fklx == '2')) {
+          WfForm.changeFieldValue("field60470", { value: "0" });
+        } else {
+          WfForm.changeFieldValue("field60470", { value: "1" });
+        }
+        if (fklx == '0') {
+          WfForm.changeFieldValue("field60472", { value: "" });
+          WfForm.changeFieldValue("field60473", { value: "" });
+          $(".wk").hide();
+        } else {
+          $(".wk").show();
+        }
+      });
+
+    //资产入库明细区”中的“税率”有效区间控制为“[0,1]
+    WfForm.bindDetailFieldChangeEvent("field60350", function (id, rowIndex, value) {
+      zcrksl();
+    });
+    function zcrksl() {
+      var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+      for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+          var slValue = WfForm.getFieldValue("field60350_" + rowIndex);
+          if (slValue < 0 || slValue > 1) {
+            WfForm.changeFieldValue("field60350_" + rowIndex, { value: "" });
+          }
+        }
+      }
+    }
+
+  // 核减后金额如果是0 进行转出税额=可抵扣税额
+  if (parseFloat(bxje) == 0) {
+    WfForm.changeFieldValue(jxzcsefield + "_" + rowIndex, { value: calculatedValue });
+  }
+
+
+function checkNormalText(val) {
+    if (!val) return true;
+//  const reg = /^[\u4e00-\u9fa5a-zA-Z0-9_，。！？；：“”‘’（）【】《》、——……,.!?;:"'()\[\]·~@#$%&+=]*$/;
+    const reg = /^[\u4e00-\u9fa5a-zA-Z0-9_，。！？；：“”‘’（）【】《》、——……,.!?;:"'()\[\]·~@#$%&+=/]*$/;
+    return reg.test(val);
+}
+WfForm.bindFieldChangeEvent("field60190,field60191", function(obj,id,value){
+var sy = WfForm.getFieldValue("field60190");
+var sm = WfForm.getFieldValue("field60191");
+if (!checkNormalText(sy)) {
+    WfForm.showMessage("事由：涉及特殊字符请修改！！"); //警告信息，1.5s后自动消失
+    WfForm.changeFieldValue("field60190", {value:""});
+    }
+if (!checkNormalText(sm)) {
+    WfForm.showMessage("说明：涉及特殊字符请修改！！"); //警告信息，1.5s后自动消失
+     WfForm.changeFieldValue("field60191", {value:""});
+    }
+});
+
+jQuery(document).ready(function(){
+  var lyxt = WfForm.getFieldValue("field60461"); //来源系统
+  if(lyxt == '0' || lyxt == '1'){
+    WfForm.changeFieldValue("field60463", {value: "547_0",specialobj:[{id:"547_0",name:"缺省"}]}); }
+});
+
+
+
+
+
+  // 带出进行税额
+   GetTaxInformation()
+    WfForm.bindDetailFieldChangeEvent("field60475,field60481,field60478,field60482,field60483", function (id, rowIndex, value) {
+        GetTaxInformation();
+    });
+    function GetTaxInformation() {
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fyxm = WfForm.getFieldValue("field60475_" + rowIndex);//类别
+                var fpid = WfForm.getFieldValue("field60481_" + rowIndex);
+                var bxje = WfForm.getFieldValue("field60478_" + rowIndex);
+                var fpje = WfForm.getFieldValue("field60482_" + rowIndex);
+                var fpse = WfForm.getFieldValue("field60483_" + rowIndex);
+                var bxjehj = getbxje(fpid);
+                var kdksefz = WfForm.getFieldValue("field60725_" + rowIndex);//可抵扣税额辅助
+                url = "/gtja_fz/gtja_zb/GetTaxInformation.jsp?fyxm=" + fyxm + "&fpid=" + fpid + "&bxje=" + bxje + "&fpje=" + fpje + "&fpse=" + fpse + "&bxjehj=" + bxjehj;
+                console.log("请求URL：" + fyxm + "，" + fpid + "，" + bxje + "，" + fpje + "，" + fpse + "，" + bxjehj);
+                jQuery.ajax({
+                    url: url,
+                    type: "post",
+                    processData: false,
+                    data: "",
+                    dataType: "json",
+                    async: false,
+                    success: function (data) {
+                        WfForm.changeFieldValue("field60724_" + rowIndex, {value: data.swbz});
+                        WfForm.changeFieldValue("field60485_" + rowIndex, {value: data.jxzcse});
+                        WfForm.changeFieldValue("field60486_" + rowIndex, {value: data.xtxsse});
+                        var calculatedValue = kdksefz * (parseFloat(bxje) / parseFloat(bxjehj));
+                       // console.log("可抵扣税额辅助：" + kdksefz + "，报销金额：" + bxje + "，报销金额合计：" + bxjehj + "，计算后的可抵扣税额：" + calculatedValue);
+                        WfForm.changeFieldValue("field60726_" + rowIndex, { value: calculatedValue });//可抵扣税额
+                    }
+                });
+            }
+        }
+    }
+
+    function getbxje(fp) {
+        var jehj = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fpid = WfForm.getFieldValue("field60481_" + rowIndex);
+                var bxje = WfForm.getFieldValue("field60478_" + rowIndex);
+                if (fpid == fp) {
+                    jehj = parseFloat(jehj) + parseFloat(bxje);
+                }
+            }
+        }
+        return jehj;
+    }
+
+
+
+        //将主表“报销总金额”字段赋值到明细2的“支付金额”字段中，带入到第一行明细
+    function assignValueToDetailDirectly() {
+        var rowArr2 = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        var rowindex = "0"; // 默认第一行
+        if (rowArr2.length > 0) { // 防止删除明细后下标变动
+            rowindex = rowArr2[0];
+        }
+        var lw = WfForm.getFieldValue("field59307");
+        if (lw == '0') {
+            var jehj = 0
+            var rowArr = WfForm.getDetailAllRowIndexStr("detail_6").split(",");
+            for (var j = 0; j < rowArr.length; j++) {
+                var index = rowArr[j];
+                var je = WfForm.getFieldValue("field59205_" + index);
+                jehj = parseFloat(jehj) + parseFloat(je);
+            }
+            WfForm.changeFieldValue("field59115_" + rowindex, {value: parseFloat(jehj).toFixed(2)});
+        } else {
+            // 1. 获取主表“报销总金额”字段的值
+            var mainFieldValue = WfForm.getFieldValue("field59297"); // 请替换为主表字段实际ID
+            // 2. 直接赋值给明细表2第一行“支付金额”字段
+            WfForm.changeFieldValue("field59115_" + rowindex, {value: mainFieldValue}); // 请替换为明细表字段实际ID
+        }
+    }
+
+    WfForm.bindDetailFieldChangeEvent("field59205", function (id, rowIndex, value) {
+        assignValueToDetailDirectly();
+    });
+
+    WfForm.bindFieldChangeEvent("field59307,field59297", function (obj, id, value) {
+        assignValueToDetailDirectly();
+    });
+  </script>
+</body>
+
+</html>
+
+  </script>
+</body>
+
+</html>

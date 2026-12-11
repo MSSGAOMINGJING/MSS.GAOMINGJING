@@ -1,0 +1,995 @@
+<script type="text/javascript" src="/GTJA_E9/js/download.js?version=1.000"></script>
+<script type="text/javascript" src="/GTJA_E9/js/calcuteLW_WB.js?version=1.000"></script>
+<!-- script代码，如果需要引用js文件，请使用与HTML中相同的方式。 -->
+<script type="text/javascript">
+    //来源系统为实物or来源系统为其他根据条件展示申购单号
+    showSGD();
+    WfForm.bindFieldChangeEvent("field62077,field62071,field62083,field62042,field62052", function (obj, id, value) {
+        showSGD();
+    });
+    function showSGD() {
+        var lyxt = WfForm.getFieldValue("field62077");//来源系统  0 IT　1 实物　2其他
+        var zflb = WfForm.getFieldValue("field62071");//支付类别 7 固定资产购买 8 无形资产购买 9 装修改造工程
+        var sfsczfkp = WfForm.getFieldValue("field62083");//是否生成资产卡片 0 是 1 否
+        var htxybh = WfForm.getFieldValue("field62042");//合同协议单
+        var sgdh = WfForm.getFieldValue("field62052");//申购单号
+        // 来源系统=实物，优先赋值1
+        if (lyxt === '1') {
+            WfForm.changeFieldValue("field62074", { value: '1' });
+            $(".zssbsgd").show();
+        } else {
+            // 其他来源，保留你原来的整套判断
+            var isMatchType = (lyxt == '2' && (zflb == '7' || zflb == '9'));
+            if (isMatchType) {
+                if (zflb == '7' && htxybh == '') {
+                    $(".zssbsgd").show();
+                } else {
+                    $(".zssbsgd").hide();
+                    WfForm.changeFieldValue("field62052", { value: '' });//清空设备申购单
+                }
+                if (sgdh == '') {
+                    WfForm.changeFieldValue("field62074", { value: '0' });//是否有OA流程
+                } else {
+                    WfForm.changeFieldValue("field62074", { value: '1' });
+                }
+            } else {
+                WfForm.changeFieldValue("field62074", { value: '0' });
+                $(".zssbsgd").hide();
+                WfForm.changeFieldValue("field62052", { value: '' });//清空设备申购单
+            }
+        }
+    }
+    //---------------------------end---------------------------------------------------
+    /* “支付类别=无形资产购买”且“是否生成资产卡片”=是，资产入库明细区为空，需要自动生成一条记录：
+      资产编号确认下，现有卡片接口是否必传，必传的话这边涉及规则编写
+      资产类别默认为【105-软件】555_105  	软件
+      数量 = 1
+      含税金额= 合同总金额
+      使用人 = 经办人
+      使用部门 = 经办人部门 */
+    // 无形资产 是否生成卡片为是  生成明细数据
+      WfForm.bindFieldChangeEvent("field62071,field62083,field62110,field62042", function (obj, id, value) {
+        setTimeout(function () {
+            getzcmx12("0");
+        }, 500);
+    });
+    WfForm.bindDetailFieldChangeEvent("field62210", function (id, rowIndex, value) {
+        setTimeout(function () {
+            var zflb = WfForm.getFieldValue("field62071"); // 7固定资产购买 8无形资产购买 9装修改造工程 10低值易耗品 11运维费用
+            var sfsczckp = WfForm.getFieldValue("field62083"); //0是 1否
+            if (zflb == '8' && sfsczckp == '0') {
+                getzcmx12("0");
+            }
+        }, 500);
+    });
+    //资产编号变动时带出数据  有冲突 去掉
+    /*WfForm.bindDetailFieldChangeEvent("field61991", function (id, rowIndex, value) {
+    getzcmx12();
+    });*/
+    setTimeout(function () {
+        var lyxt = WfForm.getFieldValue("field62077"); //0IT 1实物 2其他
+        if (lyxt != '2') {
+            getzcmx12("1");
+        }
+    }, 500);
+
+    function getzcmx12(type) {
+        var zflb = WfForm.getFieldValue("field62071"); // 7固定资产购买 8无形资产购买 9装修改造工程 10低值易耗品 11运维费用
+        var sfsczckp = WfForm.getFieldValue("field62083"); //0是 1否
+
+        // 优先处理第三方传入
+        var lyxt = WfForm.getFieldValue("field62077"); //0IT 1实物 2其他
+        if (lyxt != '2') {
+            var count = WfForm.getDetailRowCount("detail_12");
+            if (parseInt(count) > 0) {
+                var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+                for (var i = 0; i < rowArr.length; i++) {
+                    var rowIndex = rowArr[i];
+                    if (rowIndex !== "") {
+                        var zcbh = WfForm.getFieldValue("field61991_" + rowIndex);
+                        if (zcbh != '') {
+                            var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?zcbh=" + zcbh;
+                            jQuery.ajax({
+                                url: url,
+                                type: "get",
+                                processData: false,
+                                data: "",
+                                dataType: "json",
+                                async: true,//
+                                success: function (data) {
+                                    for (var i = 0; i < data.length; i++) {
+                                        WfForm.changeFieldValue("field62008_" + rowIndex, {value: "1"}); // 默认第三方
+                                        WfForm.changeFieldValue("field61992_" + rowIndex, {value: data.ZC_NAME});
+                                        WfForm.changeFieldValue("field61993_" + rowIndex, {value: data.SL});
+                                        WfForm.changeFieldValue("field61994_" + rowIndex, {value: data.JE});
+                                        WfForm.changeFieldValue("field61996_" + rowIndex, {value: data.RKR});
+                                        WfForm.changeFieldValue("field61997_" + rowIndex, {value: data.RK_TIME});
+                                        WfForm.changeFieldValue("field61999_" + rowIndex, {value: data.SGDH});
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+            } else {
+                // 支付类别=无形资产and是否生成卡片为是生成明细数据
+                if (zflb == '8' && sfsczckp == '0') {
+                    WfForm.delDetailRow("detail_12", "all");
+                    var htxybh = WfForm.getFieldValue("field62042");
+                    var bxjehj = WfForm.getFieldValue("field62100");
+                    var qbdbh = WfForm.getFieldValue("field62049");//签报单编号
+                    var htzje = WfForm.getFieldValue("field62090");
+                    var bt = WfForm.getFieldValue("field62089");//标题
+                    WfForm.addDetailRow("detail_12", {
+                        field62008: {value: "0"}, // 默认为生成
+                        field62007: {value: bxjehj},
+                        field61993: {value: "1"},
+                        //field62005: {value: "555_105"},
+                        field61999: {value: qbdbh},
+                        field61992: {value: bt}
+                    });
+                    setTimeout(function () {
+                        var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+                        for (var i = 0; i < rowArr.length; i++) {
+                            var rowIndex = rowArr[i];
+                            if (rowIndex !== "") {
+                                var sl2 = getMaxSl();
+                                var sl = '';
+                                if (parseFloat(sl2).toFixed(2) == 0.06) {
+                                    sl = '0';
+                                } else if (parseFloat(sl2).toFixed(2) == 0.09) {
+                                    sl = '1';
+                                } else if (parseFloat(sl2).toFixed(2) == 0.13) {
+                                    sl = '2';
+                                }
+                                WfForm.changeFieldValue("field62002_" + rowIndex, {value: sl});
+                                WfForm.changeFieldValue("field61994_" + rowIndex, {value: htzje});
+                                WfForm.changeFieldAttr("field61999_" + rowIndex, 1); // 申购单号
+                                WfForm.changeFieldAttr("field62005_" + rowIndex, 1); // 资产类别
+                                WfForm.changeFieldAttr("field61991_" + rowIndex, 1); // 资产编号
+                                WfForm.changeFieldAttr("field61992_" + rowIndex, 1); // 名称
+                                WfForm.changeFieldAttr("field61993_" + rowIndex, 1); // 数量
+                                WfForm.changeFieldAttr("field61994_" + rowIndex, 1); // 含税金额
+                                WfForm.changeFieldAttr("field62002_" + rowIndex, 1); // 税率
+                                WfForm.changeFieldAttr("field62006_" + rowIndex, 1); // 进项税
+                                WfForm.changeFieldAttr("field62007_" + rowIndex, 1); // 资产原币原值
+                                WfForm.changeFieldAttr("field61990_" + rowIndex, 1); // 使用人姓名
+                                WfForm.changeFieldAttr("field61998_" + rowIndex, 1); // 使用人部门
+                                WfForm.changeFieldAttr("field61996_" + rowIndex, 1); // 入库人
+                                WfForm.changeFieldAttr("field61997_" + rowIndex, 1); // 入库时间
+                                WfForm.changeFieldAttr("field62000_" + rowIndex, 1); // 税额
+                            }
+                        }
+                    }, 400);
+                }
+            }
+        } else {
+            var sl2 = getMaxSl();
+            var sl = '';
+            if (parseFloat(sl2).toFixed(2) == 0.06) {
+                sl = '0';
+            } else if (parseFloat(sl2).toFixed(2) == 0.09) {
+                sl = '1';
+            } else if (parseFloat(sl2).toFixed(2) == 0.13) {
+                sl = '2';
+            }
+            // 当支付类别=【固定资产购买】，OA合同区和申购单有且必须只有一个；资产卡片区通过对应的OA合同或者申购单自动带出
+            // 1.设备申购单 联动已做
+            // 2.合同协议审批单编号 未做
+            // 查OA合同【uf_oaht】-文件编号【wjbh】 取资产入库明细【UF_ZCRK_MX】-申购单号【SGDH】 联动出相关数据
+            if (zflb == '7') {
+                var count = WfForm.getDetailRowCount("detail_11");
+                if (parseInt(count) > 0) { // 有申购单用申购单
+                    if (type == '0') {
+                        WfForm.delDetailRow("detail_12", "all");
+                        var rowArr = WfForm.getDetailAllRowIndexStr("detail_11").split(",");
+                        for (var i = 0; i < rowArr.length; i++) {
+                            var rowIndex = rowArr[i];
+                            if (rowIndex !== "") {
+                                var sgbh = WfForm.getFieldValue("field61986_" + rowIndex);
+                                if (sgbh != '') {
+                                    var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?sgbh=" + sgbh;
+                                    jQuery.ajax({
+                                        url: url,
+                                        type: "get",
+                                        processData: false,
+                                        data: "",
+                                        dataType: "json",
+                                        async: true,//
+                                        success: function (data) {
+                                            for (var i = 0; i < data.length; i++) {
+                                                WfForm.addDetailRow("detail_12", {
+                                                    field62008: {value: "2"}, // 默认为生成
+                                                    field61999: {value: data[i].SGDH},
+                                                    field62002: {value: sl},
+                                                    field61991: {value: data[i].ZC_CODE}, // 资产编号
+                                                    field61992: {value: data[i].ZC_NAME}, // 资产名称
+                                                    field61993: {value: data[i].SL}, // 数量
+                                                    field61994: {value: data[i].JE}, // 	含税金额
+                                                    field61996: {value: data[i].RKR}, // 入库人
+                                                    field61997: {value: data[i].RK_TIME} // 入库时间
+                                                });
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    WfForm.delDetailRow("detail_12", "all");
+                    var htxyh = WfForm.getFieldValue("field62042");
+                    if (htxyh != '') {
+                        var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?htxyh=" + htxyh;
+                        jQuery.ajax({
+                            url: url,
+                            type: "get",
+                            processData: false,
+                            data: "",
+                            dataType: "json",
+                            async: true,//
+                            success: function (data) {
+                                for (var i = 0; i < data.length; i++) {
+                                    WfForm.addDetailRow("detail_12", {
+                                        field62008: {value: "2"}, // 默认为生成
+                                        field61999: {value: data[i].SGDH},
+                                        field62002: {value: sl},
+                                        field61991: {value: data[i].ZC_CODE}, // 资产编号
+                                        field61992: {value: data[i].ZC_NAME}, // 资产名称
+                                        field61993: {value: data[i].SL}, // 数量
+                                        field61994: {value: data[i].JE}, // 	含税金额
+                                        field61996: {value: data[i].RKR}, // 入库人
+                                        field61997: {value: data[i].RK_TIME} // 入库时间
+                                    });
+                                }
+                            }
+                        });
+                    }
+                }
+            } else if (zflb == '9') {
+                // 当支付类别=【装修改造】，仅有OA合同区，资产卡片区两种生成方式：
+                // ①通过FAMS自动带出（合同金额=资产合计金额）
+                // ②系统自动生成（全额生成和差额生成）（合同金额大于资产合计金额）
+                WfForm.delDetailRow("detail_12", "all");
+                var htxyh = WfForm.getFieldValue("field62042");
+                var htzje = WfForm.getFieldValue("field62090");
+                if (htxyh != '') {
+                    var url = "/gtja_fz/gtja_zb/GetZcmxInfo.jsp?type=0&htxyh=" + htxyh + "&htzje=" + htzje;
+                    jQuery.ajax({
+                        url: url,
+                        type: "get",
+                        processData: false,
+                        data: "",
+                        dataType: "json",
+                        async: true,//
+                        success: function (data) {
+                            var count = data.length;
+                            if (parseInt(count) < 1) {
+                                var bxjehj = WfForm.getFieldValue("field62100");
+                                var qbdbh = WfForm.getFieldValue("field62049");//签报单编号
+                                var htzje = WfForm.getFieldValue("field62090");
+                                var bt = WfForm.getFieldValue("field62089");//标题
+                                WfForm.addDetailRow("detail_12", {
+                                    field62008: {value: "3"}, // 默认为生成
+                                    field62007: {value: bxjehj},
+                                    field61993: {value: "1"},
+                                    //field62005: {value: "555_105"},
+                                    field61999: {value: qbdbh},
+                                    field62002: {value: sl},
+                                    field61994: {value: htzje},
+                                    field61992: {value: bt}
+                                });
+                            } else {
+                                for (var i = 0; i < data.length; i++) {
+                                    WfForm.addDetailRow("detail_12", {
+                                        field62008: {value: data[i].lcbs}, // 默认为生成
+                                        field61999: {value: data[i].SGDH},
+                                        field62002: {value: sl},
+                                        field61991: {value: data[i].ZC_CODE}, // 资产编号
+                                        field61992: {value: data[i].ZC_NAME}, // 资产名称
+                                        field61993: {value: data[i].SL}, // 数量
+                                        field61994: {value: data[i].JE}, // 	含税金额
+                                        field61996: {value: data[i].RKR}, // 入库人
+                                        field61997: {value: data[i].RK_TIME} // 入库时间
+                                    });
+                                }
+                            }
+                        }
+                    });
+                }
+            } else {
+                // 支付类别=无形资产and是否生成卡片为是生成明细数据
+                if (zflb == '8' && sfsczckp == '0') {
+                    WfForm.delDetailRow("detail_12", "all");
+                    var htxybh = WfForm.getFieldValue("field62042");
+                    var bxjehj = WfForm.getFieldValue("field62100");
+                    var qbdbh = WfForm.getFieldValue("field62049");//签报单编号
+                    var htzje = WfForm.getFieldValue("field62090");
+                    var bt = WfForm.getFieldValue("field62089");//标题
+                    WfForm.addDetailRow("detail_12", {
+                        field62008: {value: "0"}, // 默认为生成
+                        field62007: {value: bxjehj},
+                        field61993: {value: "1"},
+                        //field62005: {value: "555_105"},
+                        field61999: {value: qbdbh},
+                        field61992: {value: bt}
+                    });
+                    setTimeout(function () {
+                        var rowArr = WfForm.getDetailAllRowIndexStr("detail_12").split(",");
+                        for (var i = 0; i < rowArr.length; i++) {
+                            var rowIndex = rowArr[i];
+                            if (rowIndex !== "") {
+                                WfForm.changeFieldValue("field62002_" + rowIndex, {value: sl});
+                                WfForm.changeFieldValue("field61994_" + rowIndex, {value: htzje});
+                                WfForm.changeFieldAttr("field61999_" + rowIndex, 1); // 申购单号
+                                WfForm.changeFieldAttr("field62005_" + rowIndex, 1); // 资产类别
+                                WfForm.changeFieldAttr("field61991_" + rowIndex, 1); // 资产编号
+                                WfForm.changeFieldAttr("field61992_" + rowIndex, 1); // 名称
+                                WfForm.changeFieldAttr("field61993_" + rowIndex, 1); // 数量
+                                WfForm.changeFieldAttr("field61994_" + rowIndex, 1); // 含税金额
+                                WfForm.changeFieldAttr("field62002_" + rowIndex, 1); // 税率
+                                WfForm.changeFieldAttr("field62006_" + rowIndex, 1); // 进项税
+                                WfForm.changeFieldAttr("field62007_" + rowIndex, 1); // 资产原币原值
+                                WfForm.changeFieldAttr("field61990_" + rowIndex, 1); // 使用人姓名
+                                WfForm.changeFieldAttr("field61998_" + rowIndex, 1); // 使用人部门
+                                WfForm.changeFieldAttr("field61996_" + rowIndex, 1); // 入库人
+                                WfForm.changeFieldAttr("field61997_" + rowIndex, 1); // 入库时间
+                                WfForm.changeFieldAttr("field62000_" + rowIndex, 1); // 税额
+                            }
+                        }
+                    }, 400);
+                }
+            }
+        }
+    }
+    function getMaxSl() {
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        var maxSl = 0;
+
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var slStr = WfForm.getFieldValue("field62210_" + rowIndex);
+                var sl = parseFloat(slStr);
+                if (isNaN(sl)) {
+                    sl = 0;
+                }
+                if (sl > maxSl) {
+                    maxSl = sl;
+                }
+            }
+        }
+        return maxSl.toFixed(2);
+    }
+    var maxSl = getMaxSl();
+    //----------------------------------------------------end-----------------------------------------------------------------
+    jQuery(document).ready(function () {
+        var lyxt = WfForm.getFieldValue("field62077"); //来源系统
+        if (lyxt == '0' || lyxt == '1') {
+            WfForm.changeFieldValue("field62079", {value: "543_0", specialobj: [{id: "543_0", name: "缺省"}]});
+        }
+    });
+    //申购单信息（主表设备申购单不为空时，显示该区域，为空时该区域则不显示）并且清空明细表11
+    sbsgd();
+    WfForm.bindFieldChangeEvent("field62052", function (obj, id, value) {
+        sbsgd();
+    });
+
+    function sbsgd() {
+        var SBSGD = WfForm.getFieldValue("field62052");
+        if (SBSGD != '') {
+            $(".sbsgd").show();
+        } else {
+            $(".sbsgd").hide();
+            WfForm.delDetailRow("detail_11", "all");  //清空明细表
+        }
+    };
+    //强制执行字段联动 加赋值
+    jQuery(document).ready(function () {
+        var sbsgd = WfForm.getFieldValue("field62052"); // 设备申购单id
+        var sbsgdname = WfForm.getBrowserShowName("field62052");// 设备申购单名称
+        var lyxt = WfForm.getFieldValue("field62077");//来源系统  0 IT　1 实物　2其他
+        // 只有申购单有值才赋值，空的时候不操作field62110
+        if (sbsgd) {
+            WfForm.changeFieldValue("field62110", {
+                value: sbsgd,
+                specialobj: [
+                    {id: sbsgd, name: sbsgdname}
+                ]
+            });
+        }
+        var sbsgdsfyzxzdld = WfForm.getFieldValue("field62359"); // 设备申购单是否已执行字段联动
+        // sbsgd为空直接不执行清空明细和联动
+        if (sbsgd && sbsgdsfyzxzdld !== '0' && (lyxt == '0' || lyxt == '1')) {
+            WfForm.changeFieldValue("field62359", {value: "0"});
+            WfForm.delDetailRow("detail_11", "all");  //清空明细表
+            WfForm.triggerFieldAllLinkage("field62110");  //执行前端联动
+        }
+    });
+    //是否生成资产卡片为空时隐藏
+    isCreateZckp();
+    WfForm.bindFieldChangeEvent("field62083", function (obj, id, name, value) {
+        isCreateZckp();
+    });
+
+    function isCreateZckp() {
+        var isCreate = WfForm.getFieldValue("field62083");
+        if (isCreate == "0") {
+            $(".zcrk").show();
+        } else {
+            $(".zcrk").hide();
+        }
+    };
+    //主表预算项目赋值明细预算项目
+    checkYSXM()
+    WfForm.registerAction(WfForm.ACTION_ADDROW + "2", function (index) {  //添加行
+        checkYSXM();
+    });
+    WfForm.bindFieldChangeEvent("field62079", function (obj, id, value) { //主表预算项目变动时触发
+        checkYSXM();
+    });
+
+    function checkYSXM() {
+        var ysxm = WfForm.getFieldValue("field62079");
+        var ysxmname = WfForm.getBrowserShowName("field62079");
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                WfForm.changeFieldValue("field61931_" + rowIndex, {
+                    value: ysxm,
+                    specialobj: [{id: ysxm, name: ysxmname}]
+                });
+            }
+        }
+    };
+
+    //----------主表强制字段联动----------------
+    jQuery(document).ready(function () {
+        WfForm.triggerFieldAllLinkage("field62035");  //经办员工
+    });
+    //--------------end-----------------------------------
+    //-------------明细强制字段联动---------------------
+    //费用明细区
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+    for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+            WfForm.triggerFieldAllLinkage("field61933_" + rowIndex);
+        }
+    }
+    //付款信息区
+    var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+    for (var i = 0; i < rowArr.length; i++) {
+        var rowIndex = rowArr[i];
+        if (rowIndex !== "") {
+            WfForm.triggerFieldAllLinkage("field61967_" + rowIndex);
+        }
+    }
+    //----------------------end---------------------------
+    //新建供应商按钮
+    jQuery("#xjgys").click(function () {
+        createCustomer();
+    });
+
+    //弹出框 新建供应商
+    function createCustomer() {
+        const timestamp = new Date().getTime();
+        window.open("/spa/workflow/static4form/index.html?_rdm=" + timestamp + "#/main/workflow/req?iscreate=1&workflowid=15074");
+    }
+
+    // 带出进行税额
+    window.setTimeout(function () {
+        GetTaxInformation()
+    }, 500);
+    WfForm.bindDetailFieldChangeEvent("field61927,field61933,field61930,field61934,field61935,field61948", function (id, rowIndex, value) {
+        setTimeout(function () {
+            GetTaxInformation()
+        }, 500);
+    });
+
+    function GetTaxInformation() {
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fyxm = WfForm.getFieldValue("field61927_" + rowIndex);//类别
+                var fpid = WfForm.getFieldValue("field61933_" + rowIndex);
+                var bxje = WfForm.getFieldValue("field61930_" + rowIndex);
+                var fpje = WfForm.getFieldValue("field61934_" + rowIndex);
+                var fpse = WfForm.getFieldValue("field61935_" + rowIndex);
+                var bxjehj = getbxje(fpid);
+                var kdksefz = WfForm.getFieldValue("field61948_" + rowIndex);//可抵扣税额辅助
+                url = "/gtja_fz/gtja_zb/GetTaxInformation.jsp?fyxm=" + fyxm + "&fpid=" + fpid + "&bxje=" + bxje + "&fpje=" + fpje + "&fpse=" + fpse + "&bxjehj=" + bxjehj;
+                jQuery.ajax({
+                    url: url,
+                    type: "post",
+                    processData: false,
+                    data: "",
+                    dataType: "json",
+                    async: false,
+                    success: function (data) {
+                        WfForm.changeFieldValue("field61947_" + rowIndex, {value: data.swbz});
+                        WfForm.changeFieldValue("field61937_" + rowIndex, {value: data.jxzcse});
+                        WfForm.changeFieldValue("field61938_" + rowIndex, {value: data.xtxsse});
+                        var calculatedValue = kdksefz * (parseFloat(bxje) / parseFloat(bxjehj));
+                        // console.log("可抵扣税额辅助：" + kdksefz + "，报销金额：" + bxje + "，报销金额合计：" + bxjehj + "，计算后的可抵扣税额：" + calculatedValue);
+                        WfForm.changeFieldValue("field61949_" + rowIndex, {value: calculatedValue});//可抵扣税额
+                    }
+                });
+            }
+        }
+    }
+
+    function getbxje(fp) {
+        var jehj = 0;
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_2").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var fpid = WfForm.getFieldValue("field61933_" + rowIndex);
+                var bxje = WfForm.getFieldValue("field61930_" + rowIndex);
+                if (fpid == fp) {
+                    jehj = parseFloat(jehj) + parseFloat(bxje);
+                }
+            }
+        }
+        return jehj;
+    }
+
+    // 是否生成资产卡片：装修改造工程默认为否，经办人选择是否改为是；经办人及财务审核可修改；提醒一个合同只能验收一次
+    checkYwk();
+    WfForm.bindFieldChangeEvent("field62071,field62072", function (obj, id, value) {
+        checkYwk();
+    });
+
+    function checkYwk() {
+        var zflb = WfForm.getFieldValue("field62071");
+        var fklx = WfForm.getFieldValue("field62072");
+        if ((zflb == '7' || zflb == '8' || zflb == '9') && (fklx == '0' || fklx == '2')) {
+            WfForm.changeFieldValue("field62083", {value: "0"});
+        } else {
+            WfForm.changeFieldValue("field62083", {value: "1"});
+        }
+        if ((zflb == '7' || zflb == '8' || zflb == '9') && fklx == '2') {
+            $(".wk").show();
+        } else {
+            WfForm.changeFieldValue("field62084", {value: ""});
+            WfForm.changeFieldValue("field62085", {value: ""});
+            WfForm.changeFieldValue("field62086", {value: ""});
+            $(".wk").hide();
+        }
+    };
+    WfForm.bindFieldChangeEvent("field62071,field62083", function (obj, id, value) {
+        var zflx = WfForm.getFieldValue("field62071");
+        var zckp = WfForm.getFieldValue("field62083");
+        if (zflx == '9' && zckp == '0') {
+            window.weaJs.alert("一个合同只能验收一次!");
+        }
+    });
+
+    // 分摊
+    WfForm.bindFieldChangeEvent("field62043,field62088", function (obj, id, value) {//是否分摊
+        ftShow("1");
+    });
+    setTimeout(function () {
+        var count = WfForm.getDetailRowCount("detail_1");
+        if (parseInt(count) < 1) {
+            ftShow("1");
+        } else {
+            ftShow("");
+        }
+    }, 200);
+
+    function ftShow(type) {
+        $(".ft").hide();
+        var ft = WfForm.getFieldValue("field62043");
+        if (ft == '1' || ft == '0') {
+            $(".ft").show();
+            var lyxt = WfForm.getFieldValue("field62077");
+            if (lyxt == '2') {
+                if (type == '1') {
+                    if (ft == '0') {
+                        WfForm.delDetailRow("detail_1", "all");
+                        var showname = WfForm.getBrowserShowName("field62036");//经办人部门
+                        WfForm.addDetailRow("detail_1", {
+                            field61926: {value: "1"},
+                            field61923: {
+                                value: WfForm.getFieldValue("field62088"),//承担主体
+                                specialobj: [
+                                    {id: WfForm.getFieldValue("field62088"), name: showname}
+                                ]
+                            }
+                        });
+                    } else {
+                        WfForm.delDetailRow("detail_1", "all");
+                        WfForm.addDetailRow("detail_1", {
+                            field61926: {value: ""},//分摊比例
+                            field61923: {
+                                value: "",//承担主体
+                                specialobj: [
+                                    {id: "", name: ""}
+                                ]
+                            }
+                        });
+                    }
+                }
+            }
+        } else {
+            if (lyxt == '2') {
+                WfForm.delDetailRow("detail_1", "all");
+            }
+        }
+    }
+
+    //分摊导入按钮
+    var params = {
+        domId: 'uploadExcelNew', //渲染位置的domId，也就是表单上创建的
+        id: 'fcb422ae5d364e23a03ca250fd7ed35b', //appId，也就是根目录的UUID，发布ID
+        name: 'ImpExcelUploadNew', //调用的组件名字，setCom时定义的
+        cb: function () { //渲染完成回调
+            console.log('success!');
+        },
+        noCss: true, //是否禁止单独加载css，通常为了减少css数量，css默认前置加载
+        props: {} //表单的参数传入组件的方法
+    }
+    ecodeSDK.render(params);
+
+    //显示签报单
+    showqbd();
+    WfForm.bindFieldChangeEvent("field62074,field62042,field62092,field62096", function (obj, id, value) {
+        showqbd();
+    });
+
+    function showqbd() {
+        var sfyoalc = WfForm.getFieldValue("field62074");
+        if (sfyoalc == '0') {
+            $(".bcxx").show();
+            $(".htid").show();
+            $(".qbdbh").show();
+            $(".yysqbh").show();
+            var htid = WfForm.getFieldValue("field62042");//OA协议单
+            var qbdbh = WfForm.getFieldValue("field62092");//签报单编号
+            var yysqbh = WfForm.getFieldValue("field62096");//用印申请编号
+            if (htid == '' && qbdbh == '' && yysqbh == '') {
+            } else if (htid != '' && qbdbh == '' && yysqbh == '') {
+                $(".htid").show();
+                $(".qbdbh").hide();
+                $(".yysqbh").hide();
+            } else if (htid == '' && qbdbh != '' && yysqbh == '') {
+                $(".htid").hide();
+                $(".qbdbh").show();
+                $(".yysqbh").hide();
+            } else if (htid == '' && qbdbh == '' && yysqbh != '') {
+                $(".htid").hide();
+                $(".qbdbh").hide();
+                $(".yysqbh").show();
+            }
+            if (htid == '') {
+            } else {
+                jQuery("#myiframe").attr("src", "/gtja_project/oahtxyd.jsp?htid=" + htid);
+            }
+        } else {
+            WfForm.changeFieldValue("field62042", {value: "", specialobj: [{id: "", name: ""}]});
+            $(".bcxx").hide();
+            $(".htid").hide();
+            $(".qbdbh").hide();
+            $(".yysqbh").hide();
+            WfForm.changeFieldAttr("field62042", 2);
+            WfForm.changeFieldAttr("field62092", 2);
+            WfForm.changeFieldAttr("field62096", 2);
+        }
+    }
+    // OA签报单
+    jQuery("#openurl").html("<input class='ant-btn ant-btn-primary' type='button' style='max-width: 120px;background: #2db7f5 !important; color: white;'value='查看OA审批单';_disabled='true' onclick='openurl()' ></input>");
+    function openurl() {
+        var field13557value = WfForm.getFieldValue("field62042");
+        if (field13557value != "" && field13557value != undefined) {
+            var reg = new RegExp("[\\u4E00-\\u9FFF]+", "g");
+            if (reg.test(field13557value)) {
+                WfForm.showMessage("历史的单据，请查看协议单内容。");
+            } else {
+                var tourl = "/gtja/jsp/openUrl.jsp?piid=" + field13557value;
+                window.open(tourl, "_blank");
+            }
+        } else {
+            WfForm.showMessage("合同协议单,不能为空。");
+        }
+    }
+
+
+    // 事由不能超过25个
+    WfForm.bindFieldChangeEvent("field62078", function (obj, id, value) {
+        if (value.length > 25) {
+            WfForm.changeFieldValue("field62078", {value: ""});
+            WfForm.showMessage("字数不超过25字", 2, 5);
+        }
+    });
+    // 【银行划款备注】中不可填写特殊字符，弱填写的有特殊字符，会自动删除特护字符，仅保留允许填写的内容，被限制的字符维护在代码块里
+    WfForm.bindFieldChangeEvent("field62067", function (obj, id, value) {
+        var str = "$,^,*,/,[,],@,!,#,%,&,$,~"; // 特殊字符，英文逗号分割
+        var newValue = replaceAllStr(str, value);
+        WfForm.changeFieldValue("field62067", {value: newValue});
+    });
+
+    function replaceAllStr(str, value) {
+        if (!value) return value;  // 处理null/undefined/empty
+        if (!str) return value;    // 无替换字符直接返回原值
+
+        const charsToRemove = str.split(",");
+        let result = value;
+
+        for (const char of charsToRemove) {
+            result = result.split(char).join('');  // 避免正则问题
+        }
+        return result;
+    }
+
+    //根据当前节点显示隐藏含发票附件
+    var nodetype = WfForm.getGlobalStore().commonParam.isviewonly;
+    if (nodetype == '1') {
+        $(".fpfj").show();
+        $(".qtfj").hide();
+    } else {
+        $(".fpfj").hide();
+        $(".qtfj").show();
+    }
+    //----------------------费用明细区----------------------------
+    // 发票
+    jQuery("#fpmx").html("<div id='' class='detailButtonDiv' style='width:103px;'> <input type='button'  class='addbtn_p' title='新增' onclick='createBxmx();'>&nbsp;<input type='button' class='delbtn_p' title='删除' onclick='deleteRow(2)'></div>");
+
+    function createBxmx() {
+        var oldids = '';
+        var _workflowid = WfForm.getBaseInfo().workflowid;
+        url = "/spa/custom/static/index.html#/main/cs/app/a77a61ce387148db95d213d4cc8fc0f3_pageCus?ids=" + oldids + "&_workflowid=" + _workflowid;
+        var dia_fapiao = ecCom.WeaTools.createDialog({
+            title: '',
+            url: url,
+            icon: "icon-coms-currency",
+            iconBgcolor: "#0079DE",
+            style: {
+                width: "1200px",
+                height: "550"
+            },
+            callback: (obj) => {
+                var jsonarray = obj.list;
+                // var allHm = getAllFphm(jsonarray);
+                for (var i = 0; i < jsonarray.length; i++) {
+                    var jsonobj = jsonarray[i];
+                    //var result = getResult(jsonobj.fpid, allHm); // 判断这条数据是否存在
+                    // if (result) {
+                    WfForm.addDetailRow("detail_2", {
+                        field61932: {value: jsonobj.invoicetype}, // 发票类型
+                        field61934: {value: jsonobj.fpje},//发票金额
+                        field61935: {value: jsonobj.tax},//发票税额
+                        field61933: { //发票
+                            value: jsonobj.fpid,
+                            specialobj: [
+                                {id: jsonobj.fpid, name: jsonobj.fphm},
+                            ]
+                        },
+                    });
+                    //}
+                }
+            },
+            onCancel: () => {
+            }
+        });
+        dia_fapiao.show();
+    }
+
+    // 获得选中的所有发票号码
+    function getAllFphm(jsonarray) {
+        var str = '';
+        var id_dt = [];
+        for (var i = 0; i < jsonarray.length; i++) {
+            var jsonobj = jsonarray[i];
+            str = str + jsonobj.fpid + ',';
+            id_dt.push(jsonobj.fpid);
+        }
+        return id_dt;
+    }
+
+    // 判断该发票是否存在
+    function getResult(id_dt_, allHm) {
+        var dt2count = WfForm.getDetailRowCount("detail_5");
+        var dt2 = WfForm.getDetailAllRowIndexStr("detail_5").split(',');
+        if (parseInt(dt2count) > 0) {
+            for (var i = 0; i < dt2.length; i++) {
+                var index = dt2[i];
+                var id_dt = WfForm.getFieldValue("field61933_" + index);
+                if (allHm.indexOf(id_dt) == -1) {
+                    WfForm.delDetailRow("detail_5", index);
+                }
+                if (id_dt == id_dt_) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // 获取到存在的发票id
+    function getfpids() {
+        var ids = "";
+        var str = WfForm.getDetailAllRowIndexStr("detail_5");
+        if (str == '') {
+        } else {
+            var checkboxes = str.split(',');
+            for (var k = 0; k < checkboxes.length; k++) {
+                if (ids == '') {
+                    ids = WfForm.getFieldValue("field61933_" + checkboxes[k]);
+                } else {
+                    ids += "," + WfForm.getFieldValue("field61933_" + checkboxes[k]);
+                }
+            }
+        }
+        return ids;
+    }
+
+    //删除选中明细表数据
+    function deleteRow(detail) {
+        WfForm.delDetailRow('detail_' + detail, WfForm.getDetailCheckedRowIndexStr('detail_' + detail));
+    }
+
+    //---------------------费用明细区END--------------------------
+    //申购单信息区新增/删除按钮
+    jQuery("#sgdmx").html("<div id='' class='detailButtonDiv' style='width:103px;'> <input type='button'  class='addbtn_p' title='新增' onclick='addRow(11)'>&nbsp;<input type='button' class='delbtn_p' title='删除' onclick='deleteRow(11)'></div>");
+    //资产入库明细区新增/删除按钮
+    jQuery("#zcrkmx").html("<div id='' class='detailButtonDiv' style='width:103px;'> <input type='button'  class='addbtn_p' title='新增' onclick='addRow(12)'>&nbsp;<input type='button' class='delbtn_p' title='删除' onclick='deleteRow(12)'></div>");
+
+    function addRow(detail) {
+        WfForm.addDetailRow("detail_" + detail, {});
+    }
+
+    // 提交时提示
+    WfForm.registerCheckEvent(WfForm.OPER_SUBMIT, function (callback) {
+        var info6 = checkPayInfo();
+        if (info6 == '') {
+            callback();
+        } else {
+            WfForm.showConfirm(info6, function () {
+                callback();
+            }, function () {
+
+            }, {
+                title: "信息确认", //弹确认框的title，仅PC端有效
+                okText: "确定", //自定义确认按钮名称
+                cancelText: "取消" //自定义取消按钮名称
+            });
+        }
+    });
+
+    function checkPayInfo() {
+        var rst = "";
+        var fpids = getfpids();
+        var skdws = getskdw();
+        url = "/gtja_fz/gtja_zb/CheckPaymentInformation.jsp?fpids=" + fpids + "&skdws=" + skdws;
+        jQuery.ajax({
+            url: url,
+            type: "post",
+            processData: false,
+            data: "",
+            dataType: "json",
+            async: false,
+            success: function (data) {
+                if (data.code == '1') {
+                    rst = "请注意:发票销售方和收款方名称不一致;<br>";
+                }
+            }
+        });
+        return rst;
+    }
+
+    // 获取到存在的发票id
+    function getfpids() {
+        var ids = "";
+        var str = WfForm.getDetailAllRowIndexStr("detail_2");
+        if (str == '') {
+
+        } else {
+            var checkboxes = str.split(',');
+            for (var k = 0; k < checkboxes.length; k++) {
+                if (ids == '') {
+                    ids = WfForm.getFieldValue("field61933_" + checkboxes[k]);
+                } else {
+                    ids += "," + WfForm.getFieldValue("field58805_" + checkboxes[k]);
+                }
+            }
+        }
+        return ids;
+    }
+
+    function getskdw() {
+        var skdws = '';
+        var rowArr = WfForm.getDetailAllRowIndexStr("detail_5").split(",");
+        for (var i = 0; i < rowArr.length; i++) {
+            var rowIndex = rowArr[i];
+            if (rowIndex !== "") {
+                var skdw = WfForm.getFieldValue("field61967_" + rowIndex);
+                if (skdw != '') {
+                    if (skdws == '') {
+                        skdws = skdw;
+                    } else {
+                        skdws += "," + skdw;
+                    }
+                }
+            }
+        }
+        return skdws;
+    }
+
+// 查看发票
+ window.setTimeout(function(){
+    var str = WfForm.getDetailAllRowIndexStr("detail_2");
+    if (str == '') {
+    } else {
+        var checkboxes = str.split(',');
+        for (var k = 0; k < checkboxes.length; k++) {
+            WfForm.changeFieldValue("field62364_" + checkboxes[k], {  //查看发票
+                value: "",
+                specialobj: {
+                    showhtml: setShowfpButton(checkboxes[k])
+                }
+            });
+        }
+    }
+	},500);
+	
+    WfForm.registerAction(WfForm.ACTION_ADDROW + "2", function (index) {
+        setTimeout(function () {
+            WfForm.changeFieldValue("field62364_" + index, { //查看发票
+                value: "",
+                specialobj: {
+                    showhtml: setShowfpButton(index)
+                }
+            });
+        }, 400);
+    });
+    function setShowfpButton(xb) {
+        var fieldvalue = WfForm.getFieldValue("field62365_" + xb) + ""; //发票图片字段
+        if (fieldvalue == '') {
+            fieldvalue = WfForm.getFieldValue("field62366_" + xb) + ""; // 发票附件字段id
+        }
+        var button = "<input class='ant-btn ant-btn-primary' type='button' style='max-width: 100px;background: #2db7f5 !important; color: white;'value='查看发票' ;_disabled='true' onclick='showfp(\"" + fieldvalue + "\"," + xb + ")'></input>";
+        var rst = checkiddelete(xb);
+        console.log("rst==>" + rst)
+        if (rst == '1') {
+            return;
+        }
+        return button;
+    }
+
+    function showfp(v, xb) {
+        var temparr = (v + "").split(",");
+        var rst = checkiddelete(xb);
+        if (rst == '1') {
+            WfForm.showMessage("发票不存在", 2, 5);
+            return;
+        } else {
+            for (var i = 0; i < temparr.length; i++) {
+                var urltemp = "/weaver/weaver.file.FileDownload?fileid=" + temparr[i] + "&cwid=fna";
+                window.open(urltemp, "_blank");
+            }
+        }
+    }
+
+    function checkiddelete(xb) {
+        var fpid = WfForm.getFieldValue("field61933_" + xb) + "";
+        var value = '0';
+        url = "/gtja_fz/gtja_zb/CheckInvoiceIsDelete.jsp?fpid=" + fpid;
+        jQuery.ajax({
+            url: url,
+            type: "post",
+            processData: false,
+            data: "",
+            dataType: "json",
+            async: false,
+            success: function (data) {
+                value = data.code;
+            }
+        });
+        return value;
+    }
+    // 查看发票end
+</script>
